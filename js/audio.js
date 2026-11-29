@@ -1,18 +1,25 @@
 /* ============================================================================
-   WAVY V2.00NM · Zero-Latency Studio Audio Engine & Timeline Scheduler
-   - Pre-decoded Web Audio AudioBuffers (< 3 ms trigger latency, zero TTS robot!)
-   - Single Master Clock (AudioContext.currentTime) + 50 ms Lookahead Scheduler
-   - Studio Voice Bus (HPF 75Hz + Warmth/Presence EQ + 2.5:1 Comp + 7% Room)
-   - Predictive Sidechain Ducking (-6.5 dB ambience / -10.5 dB cue, 180ms pre-roll)
-   - Click-free organic breath cues (40ms release, zero step jumps)
-   - Loads wavy-breath-mix.v1.json + live studio.html localStorage override!
+   WAVY V3.00NM · Zero-Latency Studio Web Audio Engine + DAW Sync + Wim Hof Escape
+   - 100% aligned to the 34 real mastered MP3 clips per voice (Zero 404s!)
+   - Exports buildBreathTimeline & resolveClipKey for full studio.html DAW sync
+   - Tactile hold-to-inhale mode + Custom 1-30m duration + Wim Hof Early-Tap Escape!
    ============================================================================ */
 
-export const AUDIO_VER = '38';
+export const AUDIO_VER = '41';
+
 export const DEV_SEBAS_CLIPS = new Set([
   'countdown_10s', 'impulse_start', 'sleep_start', 'wh_r1', 'wh_40', 'wh_last10'
 ]);
 
+export function resolveClipKey(baseKey, devUnlocked = false) {
+  const clean = String(baseKey || '').replace(/^dev_/, '');
+  if (devUnlocked && DEV_SEBAS_CLIPS.has(clean)) {
+    return `dev_${clean}`;
+  }
+  return clean;
+}
+
+/* Exact 34 real MP3 clips per voice folder (28 standard + 6 dev_*) */
 export const VOICE_SCRIPTS = {
   f: {
     voz_on: 'Aquí estoy contigo. Respira tranquilo, a tu ritmo.',
@@ -24,773 +31,619 @@ export const VOICE_SCRIPTS = {
     wake_r2: 'Segunda ronda. Siente cómo regresa tu luz y tu energía.',
     wake_hold: 'Inhala profundo y sostén diez segundos. Qué hermoso día tienes por delante.',
     wake_done: 'Suelta suave. Confío en ti; hoy va a ser un gran día.',
-    wh_r1: 'Ronda uno. Treinta respiraciones profundas al ritmo del sonido. Voy contigo.',
-    wh_r2: 'Ronda dos. Más hondo, con confianza. Sigue el ritmo.',
-    wh_r3: 'Última ronda. Cree en toda la fuerza que llevas dentro.',
-    wh_b28: 'Tres más, bien profundas.',
-    wh_hold_start: 'Suelta todo el aire. Y quédate en silencio. Aquí te acompaño.',
-    wh_rec_in: 'Inhala profundo ahora. Llena el pecho y sostén quince segundos.',
-    wh_5s: 'Cinco segundos más. Muy bien.',
-    wh_rec_out: 'Suelta suave. Descansa en paz.',
-    wh_10: 'Suelta la tensión del rostro. Aquí nadie te exige nada; solo estás a salvo.',
-    wh_20: 'Quédate tranquilo. Hay mucho más valor dentro de ti del que hoy alcanzas a ver.',
-    wh_30: 'No estás roto ni estás solo. Quédate en este silencio; yo creo en ti.',
-    wh_40: 'Mereces una vida en paz, lejos de lo que te lastima. Quédate un poco más.',
-    wh_50: 'Basta con quién eres hoy. Siente cómo regresa la calma a tu pecho.',
-    wh_60: 'Te abrazo en este silencio. Has llegado más lejos de lo que creías posible.',
-    wh_70: 'Ya puedes soltar el peso del día. Esta noche mereces dormir profundo.',
-    wh_80: 'Me emociona verte cuidar de ti así. Sostén un instante más.',
-    wh_90: 'No te falta nada para ser digno de amor y de calma. Quédate aquí.',
-    wh_100: 'Qué fuerza tan serena llevas dentro. Siente esa luz.',
-    wh_last10: 'Últimos diez segundos. Lo estás haciendo hermoso, ya casi vuelves al aire.',
-    dev_countdown_10s: 'Aquí estoy contigo, Sebas. Deja el teléfono a un lado y descansa el cuerpo. En tres. Dos. Uno.',
-    dev_impulse_start: 'Mírame un segundo, Sebas. No estás roto ni estás solo. Te abrazo desde aquí; mereces vivir en paz y hoy eliges cuidarte.',
-    dev_sleep_start: 'Ya hiciste bastante por hoy, Sebas. Eres profundamente querido y estás a salvo. Cierra los ojos y déjate llevar por la calma.',
-    dev_wh_r1: 'Creo en ti con todo el corazón, Sebas. Ronda uno. Respira hondo, vamos juntos.',
-    dev_wh_40: 'Qué bonito es verte elegirte a ti mismo, Sebas. Estoy muy orgullosa de ti.',
-    dev_wh_last10: 'Diez segundos más, Sebas. Qué orgullo verte sostener así, ya casi llegas.'
+    wh_r1: 'Primera ronda. Toma treinta respiraciones profundas y constantes con el sonido; yo llevo la cuenta.',
+    wh_r2: 'Segunda ronda. Vuelve a tomar aire profundo y rítmico; lo estás haciendo muy bien.',
+    wh_r3: 'Última ronda. Respira profundo con todo el cuerpo; déjate ir.',
+    wh_b28: 'Dos respiraciones más.',
+    wh_hold_start: 'Suelta el aire y quédate en calma sin respirar. Descansa en el silencio.',
+    wh_10: 'Diez segundos.',
+    wh_20: 'Veinte segundos.',
+    wh_30: 'Treinta segundos en calma.',
+    wh_40: 'Cuarenta segundos.',
+    wh_50: 'Cincuenta segundos.',
+    wh_60: 'Un minuto en paz.',
+    wh_70: 'Un minuto diez.',
+    wh_80: 'Un minuto veinte.',
+    wh_90: 'Un minuto y medio.',
+    wh_100: 'Cien segundos.',
+    wh_last10: 'Últimos diez segundos.',
+    wh_5s: 'Cinco segundos.',
+    wh_rec_in: 'Inhala profundo, llena el pecho y sostén quince segundos.',
+    wh_rec_out: 'Suelta despacio. Siente la calma en todo tu cuerpo.',
+    dev_countdown_10s: 'Edición Sebas · Deja el teléfono a un lado y descansa el cuerpo.',
+    dev_impulse_start: 'Edición Sebas · Detente un momento; mereces vivir en paz.',
+    dev_sleep_start: 'Edición Sebas · Ya hiciste bastante por hoy; estás a salvo.',
+    dev_wh_r1: 'Edición Sebas · Primera ronda de treinta respiraciones profundas.',
+    dev_wh_40: 'Edición Sebas · Cuarenta segundos sostenidos en calma.',
+    dev_wh_last10: 'Edición Sebas · Últimos diez segundos.'
   },
   m: {
-    voz_on: 'Estoy aquí contigo. Respira a tu ritmo.',
-    countdown_10s: 'Deja el teléfono a un lado y acomoda tu cuerpo. Se acerca el momento de tu recarga de energía. En tres. Dos. Uno.',
-    calm_start: 'Suelta los hombros. Sigue el ritmo del sonido, sin prisa.',
-    impulse_start: 'Detente aquí. El impulso pasa, tú permaneces. Sigue el ritmo largo de la exhalación.',
-    sleep_start: 'Suelta tu cuerpo sobre la almohada. Ya no hay nada que resolver hoy. Solo sigue el sonido de la respiración.',
-    wake_start: 'Enciende el cuerpo. Veinticinco respiraciones firmes al ritmo del sonido.',
-    wake_r2: 'Segunda ronda. Despierta cada célula.',
-    wake_hold: 'Inhala al máximo y sostén diez segundos. Siente cómo despierta tu mente.',
-    wake_done: 'Suelta. Mente despierta, el día es tuyo.',
-    wh_r1: 'Ronda uno. Treinta respiraciones profundas al ritmo del sonido. Vamos juntos.',
-    wh_r2: 'Ronda dos. Más hondo, más firme. Sigue el ritmo.',
-    wh_r3: 'Última ronda. Entrega todo lo que traes dentro.',
-    wh_b28: 'Tres más, bien profundas.',
-    wh_hold_start: 'Suelta todo el aire. Y sostén en vacío. Yo estoy aquí contigo.',
-    wh_rec_in: 'Inhala profundo ahora. Llena el pecho y sostén quince segundos.',
-    wh_5s: 'Cinco segundos más. Firme.',
-    wh_rec_out: 'Suelta suave. Descansa.',
-    wh_10: 'Afloja la mandíbula. El ruido del mundo acaba de quedarse afuera.',
-    wh_20: 'No corras hacia el aire. Descubre cuánto espacio cabe dentro de tu quietud.',
-    wh_30: 'Tu cuerpo pide alivio rápido; tu carácter elige quedarse un segundo más.',
-    wh_40: 'Aquí se entrena el freno que luego te salva cuando llega la tentación.',
-    wh_50: 'Escucha ese silencio en el pecho. Es la señal de que vuelves a gobernarte.',
-    wh_60: 'Has cruzado el muro del miedo. Quédate en esta paz firme.',
-    wh_70: 'Suelta la guardia del día entero. Esta noche el descanso será tuyo.',
-    wh_80: 'Pocas personas soportan estar a solas sin huir. Tú lo estás haciendo ahora.',
-    wh_90: 'Ni prisa, ni urgencia, ni cadenas. Solo tu voluntad intacta.',
-    wh_100: 'Lo más difícil ya quedó atrás. Siente la claridad que nace de resistir.',
-    wh_last10: 'Diez segundos para volver a la luz. Sostén con honor, ya casi llegas.',
-    dev_countdown_10s: 'Sebas. Deja el teléfono a un lado y acomoda tu cuerpo. Se acerca el momento de tu recarga de energía. En tres. Dos. Uno.',
-    dev_impulse_start: 'Detente aquí, Sebas. El impulso pasa, tú permaneces. Respira conmigo, hoy no caes.',
-    dev_sleep_start: 'Descansa, Sebas. Suelta tu cuerpo sobre la almohada. Ya no hay nada que resolver hoy.',
-    dev_wh_r1: 'Vamos, Sebas. Ronda uno. Treinta respiraciones profundas al ritmo del sonido.',
-    dev_wh_40: 'Aquí se entrena el freno que te protege, Sebas. Quédate firme.',
-    dev_wh_last10: 'Diez segundos para volver a la luz, Sebas. Sostén con honor, ya casi llegas.'
+    voz_on: 'Aquí estoy contigo. Respira tranquilo, a tu ritmo.',
+    countdown_10s: 'Deja el teléfono a un lado y suelta los hombros. Este espacio es para ti. En tres. Dos. Uno.',
+    calm_start: 'Descansa la mandíbula y el pecho. Aquí estás seguro; sigue el sonido.',
+    impulse_start: 'Haz una pausa conmigo. No tienes que ceder hoy. Cuida tu paz y alarga suave la exhalación.',
+    sleep_start: 'El día ya terminó. Suelta el peso de hoy y descansa tranquilo.',
+    wake_start: 'Arriba ese ánimo. Vamos con veinticinco respiraciones firmes para despertar el cuerpo.',
+    wake_r2: 'Segunda ronda. Siente cómo se despeja tu mente.',
+    wake_hold: 'Toma aire profundo y sostén diez segundos. Estás listo para hoy.',
+    wake_done: 'Suelta suave. Buen inicio; ve con calma y firmeza.',
+    wh_r1: 'Primera ronda. Treinta respiraciones profundas al ritmo del pulso; yo cuento por ti.',
+    wh_r2: 'Segunda ronda. Respira amplio y constante; sigue el ritmo.',
+    wh_r3: 'Tercera y última ronda. Con toda tu presencia.',
+    wh_b28: 'Dos respiraciones más.',
+    wh_hold_start: 'Exhala sin forzar y sostén en quietud. Relaja todo el cuerpo.',
+    wh_10: 'Diez segundos.',
+    wh_20: 'Veinte segundos.',
+    wh_30: 'Treinta segundos.',
+    wh_40: 'Cuarenta segundos.',
+    wh_50: 'Cincuenta segundos.',
+    wh_60: 'Un minuto.',
+    wh_70: 'Un minuto diez.',
+    wh_80: 'Un minuto veinte.',
+    wh_90: 'Un minuto treinta.',
+    wh_100: 'Cien segundos.',
+    wh_last10: 'Últimos diez segundos.',
+    wh_5s: 'Cinco segundos.',
+    wh_rec_in: 'Inhala hondo ahora y sostén quince segundos arriba.',
+    wh_rec_out: 'Suelta suave. Quédate un instante sintiendo esta claridad.',
+    dev_countdown_10s: 'Edición Sebas · Deja el teléfono a un lado y suelta los hombros.',
+    dev_impulse_start: 'Edición Sebas · Haz una pausa conmigo; cuida tu paz.',
+    dev_sleep_start: 'Edición Sebas · El día ya terminó; descansa tranquilo.',
+    dev_wh_r1: 'Edición Sebas · Primera ronda de treinta respiraciones.',
+    dev_wh_40: 'Edición Sebas · Cuarenta segundos.',
+    dev_wh_last10: 'Edición Sebas · Últimos diez segundos.'
   }
 };
 
-export function resolveClipKey(baseKey, devUnlocked) {
-  if (devUnlocked && DEV_SEBAS_CLIPS.has(baseKey)) return 'dev_' + baseKey;
-  return baseKey;
-}
-
-/* ============================================================================
-   Shared Deterministic Phase & Voice Timeline Builder (1:1 Wavy <-> studio.html)
-   ============================================================================ */
-export function buildBreathTimeline({ pattern, durationMin = 5, countdownOn = true, voiceId = 'dany', devUnlocked = false, mixConfig = null }) {
+/* Shared Timeline Builder used by BOTH index.html AND studio.html DAW! */
+export function buildBreathTimeline({
+  pattern,
+  durationMin = 2,
+  minutes,
+  countdownOn = true,
+  countdown,
+  voiceId = 'dany',
+  devUnlocked = false,
+  impulse = false,
+  mixConfig = null
+}) {
+  const durM = Math.max(1, Math.min(30, Number(minutes ?? durationMin) || 2));
+  const useCd = (typeof countdown === 'boolean') ? countdown : !!countdownOn;
   const phases = [];
   const voiceEvents = [];
   let t = 0;
 
-  const preset = mixConfig && mixConfig.presets && mixConfig.presets[pattern.id] ? mixConfig.presets[pattern.id] : null;
-  const clipMeta = (key) => {
-    const k = resolveClipKey(key, devUnlocked);
-    const vMap = mixConfig && mixConfig.clips && mixConfig.clips[voiceId] ? mixConfig.clips[voiceId] : null;
-    if (vMap && vMap[k]) return { ...vMap[k], finalKey: k };
-    if (vMap && vMap[key]) return { ...vMap[key], finalKey: key };
-    return { rawDur: 5.0, trimStart: 0.03, trimEnd: 4.7, activeDur: 4.67, gainCompDb: 0, finalKey: k };
-  };
-
-  const addPhase = (id, kind, label, dur, extra = {}) => {
-    const seg = { id, kind, label, start: +t.toFixed(3), end: +(t + dur).toFixed(3), dur: +dur.toFixed(3), ...extra };
-    phases.push(seg);
-    t += dur;
-    return seg;
-  };
-
-  const addVoice = (id, baseKey, startSec, opts = {}) => {
-    if (!voiceId || voiceId === 'off') return;
-    const m = clipMeta(baseKey);
-    const activeDur = opts.activeDur || m.activeDur;
-    const st = Math.max(0, +startSec.toFixed(3));
-    voiceEvents.push({
-      id,
+  const getClipMeta = (baseKey) => {
+    const clipKey = resolveClipKey(baseKey, devUnlocked);
+    const m = (mixConfig && mixConfig.clips && mixConfig.clips[voiceId] && (mixConfig.clips[voiceId][clipKey] || mixConfig.clips[voiceId][baseKey])) || null;
+    const activeDur = m && m.activeDur ? m.activeDur : 4.6;
+    return {
       baseKey,
-      clipKey: m.finalKey,
+      clipKey,
+      trimStart: m ? (m.trimStart || 0) : 0,
+      trimEnd: m ? (m.trimEnd || activeDur) : activeDur,
+      activeDur,
+      gainCompDb: m ? (m.gainCompDb || 0) : 0
+    };
+  };
+
+  const pushVoice = (baseKey, atSec) => {
+    const meta = getClipMeta(baseKey);
+    const st = Math.max(0, +atSec.toFixed(3));
+    voiceEvents.push({
+      id: `ve_${voiceEvents.length + 1}_${baseKey}`,
+      ...meta,
       start: st,
-      end: +(st + activeDur).toFixed(3),
-      trimStart: opts.trimStart ?? m.trimStart,
-      trimEnd: opts.trimEnd ?? m.trimEnd,
-      activeDur: +activeDur.toFixed(3),
-      gainDb: opts.gainDb ?? 0,
-      gainCompDb: m.gainCompDb ?? 0,
-      fadeInMs: opts.fadeInMs ?? 15,
-      fadeOutMs: opts.fadeOutMs ?? 45,
-      anchorPhase: opts.anchorPhase || '',
-      anchorEdge: opts.anchorEdge || 'start',
-      anchorAlign: opts.anchorAlign || 'start',
-      anchorOffset: opts.anchorOffset ?? 0
+      end: +(st + meta.activeDur).toFixed(3),
+      gainDb: 0,
+      fadeInMs: 15,
+      fadeOutMs: 45
     });
   };
 
-  const maxClipDur = (baseKey) => {
-    const k = resolveClipKey(baseKey, devUnlocked);
-    let mx = clipMeta(baseKey).activeDur;
-    if (mixConfig && mixConfig.clips) {
-      for (const v of ['dany', 'marcela', 'adriel', 'juanpa']) {
-        const m = mixConfig.clips[v] && (mixConfig.clips[v][k] || mixConfig.clips[v][baseKey]);
-        if (m && m.activeDur > mx) mx = m.activeDur;
-      }
-    }
-    return mx;
+  const addPhase = (kind, dur, label, extra = {}) => {
+    phases.push({ kind, start: t, end: t + dur, dur, label, ...extra });
+    t += dur;
   };
 
-  // 1. Optional Auto-Fit Countdown (sized for the slowest voice across all 4 packs so ZERO collisions occur!)
-  if (countdownOn) {
-    const maxCdDur = maxClipDur('countdown_10s');
-    const cdDur = Math.max(12.0, Math.ceil(maxCdDur + 0.8));
-    const cdSeg = addPhase('cd', 'countdown', 'Prepárate', cdDur);
-    // Align END of "3, 2, 1" 0.35s before breathing begins across all voices!
-    const cdStart = Math.max(0.1, cdSeg.end - 0.35 - maxCdDur);
-    addVoice('ev_cd', 'countdown_10s', cdStart, {
-      anchorPhase: 'cd', anchorEdge: 'end', anchorAlign: 'end', anchorOffset: -0.35
-    });
+  if (useCd) {
+    const cdMeta = getClipMeta('countdown_10s');
+    const cdDur = Math.max(10.5, +(cdMeta.activeDur + 0.8).toFixed(1));
+    pushVoice('countdown_10s', t + 0.15);
+    addPhase('countdown', cdDur, 'Prepárate');
   }
 
-  // 2. Pattern-specific phase generation
-  if (pattern.wimhof) {
-    const holdDurs = durationMin <= 2 ? [45, 60] : (durationMin <= 5 ? [60, 90, 110] : [60, 90, 120, 120]);
-    const rounds = holdDurs.length;
-    const breathsPerRound = durationMin <= 2 ? 20 : 30;
-    const retentionQuotes = ['wh_10', 'wh_20', 'wh_30', 'wh_40', 'wh_50', 'wh_60', 'wh_70', 'wh_80', 'wh_90', 'wh_100'];
+  if (pattern.kind === 'wimhof') {
+    const holds = [45, 60, 75];
+    for (let r = 0; r < 3; r++) {
+      const rKey = r === 0 ? 'wh_r1' : (r === 1 ? 'wh_r2' : 'wh_r3');
+      const rMeta = getClipMeta(rKey);
+      pushVoice(rKey, t + 0.1);
+      addPhase('intro', Math.max(5.5, +(rMeta.activeDur + 0.6).toFixed(1)), `Ronda ${r + 1}/3`);
 
-    for (let r = 1; r <= rounds; r++) {
-      const rClip = r === 1 ? 'wh_r1' : (r === 2 ? 'wh_r2' : 'wh_r3');
-      const rMaxDur = maxClipDur(rClip);
-      // Dedicated intro cushion sized to slowest voice so ZERO voices talk over rapid 1.8s breaths!
-      const introSeg = addPhase(`r${r}_intro`, 'intro', `Ronda ${r}`, Math.max(5.0, +(rMaxDur + 0.6).toFixed(1)), { round: r });
-      addVoice(`ev_r${r}`, rClip, introSeg.start + 0.15, { anchorPhase: introSeg.id });
-
-      for (let b = 1; b <= breathsPerRound; b++) {
-        const inSeg = addPhase(`r${r}_b${b}_in`, 'in', 'Inhala hondo', 1.8, { round: r, breath: b, totalBreaths: breathsPerRound });
-        if (b === breathsPerRound - 2) {
-          addVoice(`ev_r${r}_b28`, 'wh_b28', inSeg.start, { anchorPhase: inSeg.id });
-        }
-        addPhase(`r${r}_b${b}_out`, 'out', 'Suelta', 1.5, { round: r, breath: b, totalBreaths: breathsPerRound });
+      for (let b = 1; b <= 30; b++) {
+        if (b === 28) pushVoice('wh_b28', t + 0.05);
+        addPhase('in', 1.7, 'Inhala', { breath: b, totalBreaths: 30 });
+        addPhase('out', 1.5, 'Suelta', { breath: b, totalBreaths: 30 });
       }
 
-      const hDur = holdDurs[r - 1];
-      const holdSeg = addPhase(`r${r}_hold`, 'holdOut', 'Retención en vacío', hDur, { round: r, isRetention: true });
-      addVoice(`ev_r${r}_hold`, 'wh_hold_start', holdSeg.start + 0.2, { anchorPhase: holdSeg.id });
+      const holdStart = t;
+      const holdDur = holds[r];
+      pushVoice('wh_hold_start', holdStart + 0.15);
+      [20, 30, 40, 50, 60].forEach(secMark => {
+        if (secMark <= holdDur - 17) pushVoice(`wh_${secMark}`, holdStart + secMark);
+      });
+      pushVoice('wh_last10', holdStart + holdDur - 10.6);
+      pushVoice('wh_5s', holdStart + holdDur - 3.8);
 
-      // Spaced encouragement during retention (every 18–20s so silence breathes!)
-      let qIdx = (r - 1) * 3;
-      for (let sec = 16; sec <= hDur - 18; sec += 18) {
-        const qKey = retentionQuotes[qIdx % retentionQuotes.length];
-        addVoice(`ev_r${r}_q${sec}`, qKey, holdSeg.start + sec, { anchorPhase: holdSeg.id, anchorOffset: sec });
-        qIdx++;
-      }
-      if (hDur >= 30) {
-        addVoice(`ev_r${r}_last10`, 'wh_last10', holdSeg.end - 10.0, { anchorPhase: holdSeg.id, anchorEdge: 'end', anchorOffset: -10.0 });
-      }
+      const recStart = holdStart + holdDur;
+      addPhase('holdOut', holdDur, 'Retención en calma', { isRetention: true, isWimHofHold: true, recoveryAt: recStart });
 
-      // Recovery breath (full inhale 4.8s so wh_rec_in fits without crashing into the bowl!)
-      const recInMeta = clipMeta('wh_rec_in');
-      const recIn = addPhase(`r${r}_rec_in`, 'in', 'Inhala profundo', Math.max(4.2, recInMeta.activeDur + 0.2), { round: r });
-      addVoice(`ev_r${r}_rec_in`, 'wh_rec_in', recIn.start, { anchorPhase: recIn.id });
-
-      const recHold = addPhase(`r${r}_rec_hold`, 'hold', 'Sostén 15 s', 15.0, { round: r });
-      const fiveMeta = clipMeta('wh_5s');
-      addVoice(`ev_r${r}_5s`, 'wh_5s', recHold.end - Math.max(5.0, fiveMeta.activeDur + 1.0), { anchorPhase: recHold.id, anchorEdge: 'end', anchorOffset: -5.0 });
-
-      const recOutMeta = clipMeta('wh_rec_out');
-      const recOut = addPhase(`r${r}_rec_out`, 'out', 'Suelta suave', Math.max(4.0, recOutMeta.activeDur + 0.5), { round: r });
-      addVoice(`ev_r${r}_rec_out`, 'wh_rec_out', recOut.start + 0.1, { anchorPhase: recOut.id });
+      const recInMax = Math.max(5.4, +(getClipMeta('wh_rec_in').activeDur + 0.3).toFixed(1));
+      pushVoice('wh_rec_in', t + 0.08);
+      addPhase('in', recInMax, 'Inhala profundo');
+      addPhase('hold', 15, 'Sostén 15 s');
+      const recOutMax = Math.max(5.6, +(getClipMeta('wh_rec_out').activeDur + 0.4).toFixed(1));
+      pushVoice('wh_rec_out', t + 0.1);
+      addPhase('out', recOutMax, 'Exhala suave');
     }
-
-  } else if (pattern.wake) {
-    const rounds = durationMin <= 2 ? 2 : (durationMin <= 5 ? 3 : 4);
-    for (let r = 1; r <= rounds; r++) {
-      const rClip = r === 1 ? 'wake_start' : 'wake_r2';
-      const rMeta = clipMeta(rClip);
-      const introSeg = addPhase(`wk_r${r}_intro`, 'intro', `Ronda ${r}`, Math.max(4.2, rMeta.activeDur + 0.5), { round: r });
-      addVoice(`ev_wk_r${r}`, rClip, introSeg.start + 0.15, { anchorPhase: introSeg.id });
-
+  } else if (pattern.kind === 'wake') {
+    for (let r = 0; r < 2; r++) {
+      const wkKey = r === 0 ? 'wake_start' : 'wake_r2';
+      const wkMeta = getClipMeta(wkKey);
+      pushVoice(wkKey, t + 0.1);
+      addPhase('intro', Math.max(5.2, +(wkMeta.activeDur + 0.5).toFixed(1)), `Ronda ${r + 1}/2`);
       for (let b = 1; b <= 25; b++) {
-        addPhase(`wk_r${r}_b${b}_in`, 'in', 'Inhala firme', 1.6, { round: r, breath: b, totalBreaths: 25 });
-        addPhase(`wk_r${r}_b${b}_out`, 'out', 'Suelta', 0.8, { round: r, breath: b, totalBreaths: 25 });
+        addPhase('in', 1.35, 'Inhala vivo', { breath: b, totalBreaths: 25 });
+        addPhase('out', 1.25, 'Suelta', { breath: b, totalBreaths: 25 });
       }
-      // Dedicated full inhale BEFORE 10s hold (fixes wake_hold timing bug!)
-      const holdMeta = clipMeta('wake_hold');
-      const prepIn = addPhase(`wk_r${r}_prep`, 'in', 'Inhala al máximo', 3.2, { round: r });
-      addVoice(`ev_wk_r${r}_hold`, 'wake_hold', prepIn.start + 0.1, { anchorPhase: prepIn.id });
-      addPhase(`wk_r${r}_hold`, 'hold', 'Sostén 10 s', 10.0, { round: r });
-
-      const doneMeta = clipMeta('wake_done');
-      const outSeg = addPhase(`wk_r${r}_out`, 'out', 'Suelta suave', Math.max(4.8, doneMeta.activeDur + 0.6), { round: r });
-      if (r === rounds) {
-        addVoice(`ev_wk_done`, 'wake_done', outSeg.start + 0.1, { anchorPhase: outSeg.id });
-      }
+      pushVoice('wake_hold', t + 0.1);
+      addPhase('hold', 10, 'Sostén 10 s');
     }
-
+    pushVoice('wake_done', t + 0.1);
+    addPhase('out', 5.5, 'Buen día');
   } else {
-    // Standard rhythmic patterns: 4-6, impulse, sleep, stanford, box, 4-7-8, custom
-    const startClip = pattern.id === 'impulse' ? 'impulse_start'
-      : (pattern.id === 'sleep' || pattern.id === '4-7-8' ? 'sleep_start' : 'calm_start');
-    const sMeta = clipMeta(startClip);
-    // Dedicated intro cushion so voice completes gracefully BEFORE inhale #1!
-    const introSeg = addPhase('intro', 'intro', 'Acomoda tu cuerpo', Math.max(5.0, sMeta.activeDur + 0.6));
-    addVoice('ev_start', startClip, introSeg.start + 0.15, {
-      anchorPhase: 'intro',
-      gainDb: pattern.sleep ? -1.0 : 0.0
-    });
-
-    const targetEnd = t + durationMin * 60;
-    let cyc = 1;
+    const startClip = impulse ? 'impulse_start' : (pattern.id === '4-7-8' ? 'sleep_start' : 'calm_start');
+    pushVoice(startClip, t + 0.15);
+    const targetEnd = t + durM * 60;
     while (t < targetEnd - 1) {
-      addPhase(`c${cyc}_in`, 'in', pattern.double ? 'Doble inhalación' : 'Inhala', pattern.in || 4, { cycle: cyc, double: !!pattern.double });
-      if (pattern.hold > 0) addPhase(`c${cyc}_hold`, 'hold', 'Sostén', pattern.hold, { cycle: cyc });
-      addPhase(`c${cyc}_out`, 'out', 'Exhala largo', pattern.out || 6, { cycle: cyc });
-      if (pattern.holdOut > 0) addPhase(`c${cyc}_empty`, 'holdOut', 'Descansa en vacío', pattern.holdOut, { cycle: cyc });
-      cyc++;
+      addPhase('in', pattern.inh, pattern.kind === 'sigh' ? 'Doble inhala' : 'Inhala', { double: pattern.kind === 'sigh' });
+      if (pattern.hold > 0) addPhase('hold', pattern.hold, 'Sostén');
+      addPhase('out', pattern.exh, 'Exhala');
+      if (pattern.holdOut > 0) addPhase('holdOut', pattern.holdOut, 'Pausa');
     }
   }
 
-  // Merge user-custom events if present from studio.html override for exact pattern
-  if (preset && Array.isArray(preset.customEvents) && preset.customEvents.length) {
-    voiceEvents.length = 0;
-    for (const ev of preset.customEvents) {
-      const m = clipMeta(ev.baseKey || ev.clipKey);
-      voiceEvents.push({ ...ev, clipKey: m.finalKey, gainCompDb: m.gainCompDb ?? 0 });
-    }
-  }
+  // Honor custom events saved from studio.html DAW if present!
+  const custom = mixConfig && mixConfig.presets && mixConfig.presets[pattern.id] && mixConfig.presets[pattern.id].customEvents;
+  const finalVoiceEvents = Array.isArray(custom) && custom.length ? custom.map(e => ({ ...e })) : voiceEvents;
 
-  return {
-    patternId: pattern.id,
-    durationMin,
-    totalSec: +t.toFixed(3),
-    phases,
-    voiceEvents
-  };
+  return { phases, voiceEvents: finalVoiceEvents, totalSec: t };
 }
 
-/* ============================================================================
-   Main Studio Audio Engine
-   ============================================================================ */
 export class WavyAudioEngine {
   constructor() {
     this.ctx = null;
-    this.masterLimiter = null;
-    this.ambBus = null;
-    this.ambDuck = null;
-    this.toneBus = null;
-    this.toneDuck = null;
-    this.voiceBus = null;
-    this.reverbNode = null;
-
-    this.buffers = new Map();        // "voiceId/clipKey" -> AudioBuffer
     this.mixConfig = null;
-    this.soundNodes = [];
-    this.activeSoundscape = 'off';
-    this.activeToneNodes = [];
-    this.activeVoiceSources = new Set();
-
-    // Master Session Scheduler State
-    this.session = null;
+    this.bufferCache = new Map();
     this.running = false;
     this.paused = false;
-    this.playStartCtxTime = 0;
-    this.pauseOffsetSec = 0;
+    this.tactileMode = false;
+    this.tactileHolding = false;
+    this.tactileExpand = 0.25;
     this.schedulerTimer = 0;
-    this.scheduledEvents = new Set();
-    this.scheduledPhases = new Set();
-
+    this.activeVoiceSources = new Set();
+    this.activeToneNodes = [];
+    this.soundscapeNodes = [];
     this.onFrame = null;
     this.onComplete = null;
-    this.keepAliveEl = null;
-
-    this.loadMixConfig();
+    this.session = null;
   }
 
   async loadMixConfig() {
-    // 1. Check live override saved directly from studio.html
     try {
-      const local = localStorage.getItem('wavy_studio_mix_override');
-      if (local) {
-        this.mixConfig = JSON.parse(local);
+      const localOverride = localStorage.getItem('wavy_studio_mix_override');
+      if (localOverride) {
+        this.mixConfig = JSON.parse(localOverride);
         return this.mixConfig;
       }
     } catch {}
-    // 2. Fetch workspace wavy-breath-mix.v1.json
+    if (this.mixConfig) return this.mixConfig;
     try {
       const res = await fetch(`./wavy-breath-mix.v1.json?v=${AUDIO_VER}`);
       if (res.ok) this.mixConfig = await res.json();
-    } catch (e) {
-      console.warn('[WavyAudio] mix config fallback:', e);
-    }
+    } catch {}
     return this.mixConfig;
+  }
+
+  async loadMixSpec() {
+    return this.loadMixConfig();
   }
 
   ensureContext() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AC();
-
-      // Master Limiter (-1.5 dBTP)
-      this.masterLimiter = this.ctx.createDynamicsCompressor();
-      this.masterLimiter.threshold.value = -2.0;
-      this.masterLimiter.knee.value = 3.0;
-      this.masterLimiter.ratio.value = 12.0;
-      this.masterLimiter.attack.value = 0.002;
-      this.masterLimiter.release.value = 0.08;
-      this.masterLimiter.connect(this.ctx.destination);
-
-      // Ambience Bus + Predictive Duck Node
-      this.ambDuck = this.ctx.createGain();
-      this.ambDuck.gain.value = 1.0;
-      this.ambDuck.connect(this.masterLimiter);
-
-      this.ambBus = this.ctx.createGain();
-      this.ambBus.gain.value = 0.36;
-      this.ambBus.connect(this.ambDuck);
-
-      // Breath Cue Tone Bus + Predictive Duck Node
-      this.toneDuck = this.ctx.createGain();
-      this.toneDuck.gain.value = 1.0;
-      this.toneDuck.connect(this.masterLimiter);
-
-      this.toneBus = this.ctx.createGain();
-      this.toneBus.gain.value = 0.22;
-      this.toneBus.connect(this.toneDuck);
-
-      // Studio Voice Bus: HPF 75Hz -> Warmth -> Presence -> Soft Comp -> Dry + 7% Room
-      const hpf = this.ctx.createBiquadFilter();
-      hpf.type = 'highpass'; hpf.frequency.value = 75;
-
-      const warm = this.ctx.createBiquadFilter();
-      warm.type = 'lowshelf'; warm.frequency.value = 210; warm.gain.value = 1.6;
-
-      const pres = this.ctx.createBiquadFilter();
-      pres.type = 'peaking'; pres.frequency.value = 3100; pres.Q.value = 1.1; pres.gain.value = 1.1;
-
-      const comp = this.ctx.createDynamicsCompressor();
-      comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 2.5;
-      comp.attack.value = 0.012; comp.release.value = 0.14;
-
-      const dry = this.ctx.createGain(); dry.gain.value = 0.94;
-      const wet = this.ctx.createGain(); wet.gain.value = 0.075;
-      this.reverbNode = this._buildEarlyReflections();
-
-      hpf.connect(warm); warm.connect(pres); pres.connect(comp);
-      comp.connect(dry); dry.connect(this.masterLimiter);
-      comp.connect(this.reverbNode); this.reverbNode.connect(wet); wet.connect(this.masterLimiter);
-
-      this.voiceBus = hpf;
+      this._buildStudioGraph();
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
-    this._ensureKeepAlive();
     return this.ctx;
   }
 
-  _buildEarlyReflections() {
-    const c = this.ctx;
-    const len = Math.floor(c.sampleRate * 0.42);
-    const buf = c.createBuffer(2, len, c.sampleRate);
+  _buildStudioGraph() {
+    const ctx = this.ctx;
+    this.masterGain = ctx.createGain();
+    this.masterGain.gain.value = 0.94;
+    this.masterGain.connect(ctx.destination);
+
+    this.ambBus = ctx.createGain();
+    this.ambBus.gain.value = 0.34;
+    this.ambBus.connect(this.masterGain);
+
+    this.cueBus = ctx.createGain();
+    this.cueBus.gain.value = 0.26;
+    this.cueBus.connect(this.masterGain);
+
+    this.voiceIn = ctx.createGain();
+    const hpf = ctx.createBiquadFilter();
+    hpf.type = 'highpass';
+    hpf.frequency.value = 75;
+
+    const warmth = ctx.createBiquadFilter();
+    warmth.type = 'peaking';
+    warmth.frequency.value = 210;
+    warmth.Q.value = 0.9;
+    warmth.gain.value = 1.4;
+
+    const presence = ctx.createBiquadFilter();
+    presence.type = 'peaking';
+    presence.frequency.value = 3400;
+    presence.Q.value = 1.0;
+    presence.gain.value = 1.1;
+
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -20;
+    comp.knee.value = 12;
+    comp.ratio.value = 2.5;
+    comp.attack.value = 0.012;
+    comp.release.value = 0.18;
+
+    const irLen = Math.floor(ctx.sampleRate * 0.38);
+    const irBuf = ctx.createBuffer(2, irLen, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
-      const data = buf.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        const decay = Math.exp(-i / (c.sampleRate * 0.11));
-        data[i] = (Math.random() * 2 - 1) * decay * 0.35;
+      const data = irBuf.getChannelData(ch);
+      for (let i = 0; i < irLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / irLen, 3.8);
       }
     }
-    const conv = c.createConvolver();
-    conv.buffer = buf;
-    return conv;
+    const conv = ctx.createConvolver();
+    conv.buffer = irBuf;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.07;
+
+    this.voiceIn.connect(hpf);
+    hpf.connect(warmth);
+    warmth.connect(presence);
+    presence.connect(comp);
+    comp.connect(this.masterGain);
+    comp.connect(conv);
+    conv.connect(wet);
+    wet.connect(this.masterGain);
   }
 
-  // Silent iOS keep-alive audio element so screen-off never suspends breathing audio
-  _ensureKeepAlive() {
-    if (this.keepAliveEl) return;
-    // Minimal 1-second silent WAV data URI
-    const el = document.createElement('audio');
-    el.loop = true;
-    el.playsInline = true;
-    el.volume = 0.01;
-    el.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-    this.keepAliveEl = el;
-  }
-
-  async preloadVoiceClips(voiceId, keys) {
-    if (!voiceId || voiceId === 'off') return;
+  async preloadVoiceClip(voiceId, clipKey, devUnlocked = false) {
+    if (!voiceId || voiceId === 'off') return null;
     const ctx = this.ensureContext();
-    const unique = [...new Set(keys)];
-    await Promise.all(unique.map(async (clipKey) => {
-      const id = `${voiceId}/${clipKey}`;
-      if (this.buffers.has(id)) return;
-      try {
-        const url = `./audio/voice/${voiceId}/${clipKey}.mp3?v=${AUDIO_VER}`;
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const arr = await res.arrayBuffer();
-        const decoded = await ctx.decodeAudioData(arr);
-        this.buffers.set(id, decoded);
-      } catch (e) {
-        console.warn('[WavyAudio] preload skip:', id);
-      }
-    }));
+    const resolved = clipKey.startsWith('dev_') ? clipKey : resolveClipKey(clipKey, devUnlocked);
+    const cacheKey = `${voiceId}/${resolved}`;
+    if (this.bufferCache.has(cacheKey)) return this.bufferCache.get(cacheKey);
+
+    try {
+      const res = await fetch(`./audio/voice/${voiceId}/${resolved}.mp3?v=${AUDIO_VER}`);
+      if (!res.ok) throw new Error('missing');
+      const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+      this.bufferCache.set(cacheKey, buf);
+      return buf;
+    } catch {
+      const fallback = resolved.replace(/^dev_/, '');
+      if (fallback !== resolved) return this.preloadVoiceClip(voiceId, fallback, false);
+      return null;
+    }
   }
 
-  async previewVoice(voiceId) {
+  async preloadVoiceClips(voiceId, clipKeys = [], devUnlocked = false) {
+    const unique = Array.from(new Set(clipKeys));
+    await Promise.all(unique.map(k => this.preloadVoiceClip(voiceId, k, devUnlocked)));
+  }
+
+  async previewVoiceGreeting(voiceId, devUnlocked = false) {
     if (!voiceId || voiceId === 'off') return;
-    this.ensureContext();
-    await this.preloadVoiceClips(voiceId, ['voz_on']);
-    this._scheduleVoiceAt(voiceId, {
-      clipKey: 'voz_on', trimStart: 0.02, trimEnd: 4.5, gainDb: 0, gainCompDb: 0, fadeInMs: 15, fadeOutMs: 40
-    }, this.ctx.currentTime + 0.02);
+    await this.loadMixConfig();
+    const ctx = this.ensureContext();
+    const buf = await this.preloadVoiceClip(voiceId, 'voz_on', devUnlocked);
+    if (!buf) return;
+    this._stopActiveVoices();
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(this.voiceIn);
+    this.activeVoiceSources.add(src);
+    src.onended = () => this.activeVoiceSources.delete(src);
+    src.start(ctx.currentTime + 0.02);
   }
 
-  /* ── 10 Universal Procedural Soundscapes (Zero external MP3 weight!) ── */
-  startSoundscape(id, arousal = 0.2) {
+  startSoundscape(kind = 'waves') {
     this.stopSoundscape();
-    this.activeSoundscape = id || 'off';
-    if (!id || id === 'off') return;
+    if (!kind || kind === 'mute') return;
     const ctx = this.ensureContext();
-    const now = ctx.currentTime;
 
-    const makeNoise = (type) => {
-      const sr = ctx.sampleRate;
-      const buf = ctx.createBuffer(2, sr * 4, sr);
-      for (let ch = 0; ch < 2; ch++) {
-        const d = buf.getChannelData(ch);
-        let b0 = 0, b1 = 0, b2 = 0, last = 0;
-        for (let i = 0; i < d.length; i++) {
-          const w = Math.random() * 2 - 1;
-          if (type === 'brown') {
-            last = (last + 0.02 * w) / 1.02;
-            d[i] = last * 3.2;
-          } else {
-            b0 = 0.997 * b0 + w * 0.029;
-            b1 = 0.985 * b1 + w * 0.032;
-            b2 = 0.950 * b2 + w * 0.048;
-            d[i] = (b0 + b1 + b2 + w * 0.018) * 1.4;
-          }
-        }
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf; src.loop = true;
-      return src;
-    };
-
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.001, now);
-    g.gain.linearRampToValueAtTime(1.0, now + 1.2);
-    g.connect(this.ambBus);
-    this.soundNodes.push(g);
-
-    if (id === 'ocean' || id === 'rain' || id === 'brown' || id === 'pink' || id === 'forest' || id === 'fire' || id === 'thunder' || id === 'stream') {
-      const src = makeNoise(id === 'brown' || id === 'thunder' || id === 'ocean' ? 'brown' : 'pink');
-      const flt = ctx.createBiquadFilter();
-      flt.type = id === 'stream' || id === 'rain' ? 'bandpass' : 'lowpass';
-      const baseHz = {
-        ocean: 420 + arousal * 280,
-        rain: 1150,
-        brown: 320,
-        pink: 900,
-        forest: 650,
-        fire: 520,
-        thunder: 190,
-        stream: 1400
-      }[id] || 480;
-      flt.frequency.value = baseHz;
-      flt.Q.value = id === 'stream' ? 0.8 : 0.65;
-
-      // Gentle slow wave LFO for ocean / forest / fire
-      if (id === 'ocean' || id === 'forest' || id === 'fire' || id === 'thunder') {
-        const lfo = ctx.createOscillator();
-        const lfoG = ctx.createGain();
-        lfo.frequency.value = id === 'ocean' ? 0.11 : (id === 'fire' ? 0.35 : 0.08);
-        lfoG.gain.value = id === 'ocean' ? 190 : 90;
-        lfo.connect(lfoG); lfoG.connect(flt.frequency);
-        lfo.start(now);
-        this.soundNodes.push(lfo, lfoG);
-      }
-      src.connect(flt); flt.connect(g);
-      src.start(now);
-      this.soundNodes.push(src, flt);
-    }
-
-    if (id === 'drone' || id === 'bowls' || id === 'forest') {
-      const freqs = id === 'bowls' ? [174, 261.6, 528] : (id === 'forest' ? [144, 216] : [108, 162, 216]);
-      freqs.forEach((f, idx) => {
+    if (kind === 'binaural' || kind === 'bowls') {
+      const fBase = kind === 'bowls' ? 174 : 216;
+      const fBeat = kind === 'bowls' ? 2.5 : 5.5;
+      [fBase, fBase + fBeat].forEach((freq, idx) => {
         const osc = ctx.createOscillator();
-        const og = ctx.createGain();
+        const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+        const g = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.value = f;
-        og.gain.value = (id === 'forest' ? 0.03 : 0.10) / (idx + 1);
-        osc.connect(og); og.connect(g);
-        osc.start(now);
-        this.soundNodes.push(osc, og);
+        osc.frequency.value = freq;
+        g.gain.value = 0.09;
+        osc.connect(g);
+        if (pan) { pan.pan.value = idx === 0 ? -0.45 : 0.45; g.connect(pan); pan.connect(this.ambBus); }
+        else g.connect(this.ambBus);
+        osc.start();
+        this.soundscapeNodes.push(osc, g);
       });
-    }
-  }
-
-  stopSoundscape() {
-    if (!this.ctx || !this.soundNodes.length) { this.soundNodes = []; return; }
-    const now = this.ctx.currentTime;
-    const old = this.soundNodes.slice();
-    this.soundNodes = [];
-    old.forEach(n => {
-      try {
-        if (n.gain) {
-          n.gain.cancelScheduledValues(now);
-          n.gain.setTargetAtTime(0.0001, now, 0.06);
-        }
-        if (n.stop) n.stop(now + 0.25);
-      } catch {}
-    });
-  }
-
-  /* ── Click-Free Organic Breath Cue (fixes 0ms stop pop & 70% step click!) ── */
-  scheduleBreathCue(kind, when, dur) {
-    if (!this.ctx) return;
-    const c = this.ctx;
-
-    if (kind === 'hold' || kind === 'holdOut') {
-      // Gentle singing bowl chime at phase start
-      const osc = c.createOscillator();
-      const g = c.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(kind === 'hold' ? 432 : 324, when);
-      g.gain.setValueAtTime(0.0001, when);
-      g.gain.linearRampToValueAtTime(0.18, when + 0.04);
-      g.gain.exponentialRampToValueAtTime(0.0001, when + 1.8);
-      osc.connect(g); g.connect(this.toneBus);
-      osc.start(when); osc.stop(when + 1.85);
-      this.activeToneNodes.push(osc, g);
       return;
     }
 
-    if (kind !== 'in' && kind !== 'out') return;
-    // Soft warm harmonic swell (lower register 174–261 Hz so it NEVER masks human voice formants!)
-    const fStart = kind === 'in' ? 174 : 261.6;
-    const fEnd   = kind === 'in' ? 261.6 : 164.8;
-    const osc = c.createOscillator();
-    const osc2 = c.createOscillator();
-    const g = c.createGain();
+    const len = ctx.sampleRate * 4;
+    const noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const out = noiseBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.997 * b0 + w * 0.029;
+      b1 = 0.985 * b1 + w * 0.032;
+      b2 = 0.950 * b2 + w * 0.048;
+      out[i] = (b0 + b1 + b2) * 0.35;
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
 
-    osc.type = 'sine';
-    osc2.type = 'sine';
-    osc.frequency.setValueAtTime(fStart, when);
-    osc.frequency.exponentialRampToValueAtTime(fEnd, when + Math.max(0.4, dur));
-    osc2.frequency.setValueAtTime(fStart * 1.5, when);
-    osc2.frequency.exponentialRampToValueAtTime(fEnd * 1.5, when + Math.max(0.4, dur));
+    const filter = ctx.createBiquadFilter();
+    filter.type = kind === 'rain' ? 'bandpass' : 'lowpass';
+    filter.frequency.value = kind === 'rain' ? 1100 : (kind === 'river' ? 620 : 340);
+    filter.Q.value = kind === 'rain' ? 0.6 : 0.8;
 
-    const g2 = c.createGain();
-    g2.gain.value = 0.22;
+    const envGain = ctx.createGain();
+    envGain.gain.value = kind === 'waves' ? 0.24 : 0.30;
 
-    // 100% continuous smooth envelope (ZERO discontinuous step jumps!)
-    const atk = Math.min(0.35, dur * 0.22);
-    const rel = Math.min(0.45, dur * 0.28);
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.linearRampToValueAtTime(0.32, when + atk);
-    g.gain.linearRampToValueAtTime(0.24, when + Math.max(atk + 0.05, dur - rel));
-    g.gain.linearRampToValueAtTime(0.0001, when + dur);
-
-    osc.connect(g);
-    osc2.connect(g2); g2.connect(g);
-    g.connect(this.toneBus);
-
-    osc.start(when); osc2.start(when);
-    osc.stop(when + dur + 0.04); osc2.stop(when + dur + 0.04);
-    this.activeToneNodes.push(osc, osc2, g, g2);
-  }
-
-  _scheduleVoiceAt(voiceId, ev, whenCtx) {
-    const c = this.ctx;
-    const buf = this.buffers.get(`${voiceId}/${ev.clipKey}`);
-    if (!buf) return;
-
-    const trimStart = Math.max(0, Math.min(buf.duration - 0.1, ev.trimStart || 0));
-    const trimEnd = Math.min(buf.duration, ev.trimEnd || buf.duration);
-    const playDur = Math.max(0.08, trimEnd - trimStart);
-
-    const src = c.createBufferSource();
-    src.buffer = buf;
-
-    const gainNode = c.createGain();
-    const linearGain = Math.pow(10, ((ev.gainDb || 0) + (ev.gainCompDb || 0)) / 20);
-    const fi = Math.min(playDur * 0.25, (ev.fadeInMs || 15) / 1000);
-    const fo = Math.min(playDur * 0.25, (ev.fadeOutMs || 45) / 1000);
-
-    gainNode.gain.setValueAtTime(0.0001, whenCtx);
-    gainNode.gain.linearRampToValueAtTime(linearGain, whenCtx + Math.max(0.005, fi));
-    gainNode.gain.setValueAtTime(linearGain, whenCtx + Math.max(fi, playDur - fo));
-    gainNode.gain.linearRampToValueAtTime(0.0001, whenCtx + playDur);
-
-    src.connect(gainNode);
-    gainNode.connect(this.voiceBus);
-
-    // ── PREDICTIVE SIDECHAIN DUCKING (-6.5 dB ambience, -10.5 dB tone) ──
-    const duckCfg = (this.mixConfig && this.mixConfig.audioSpec && this.mixConfig.audioSpec.defaultDuck) || {
-      ambienceDb: -6.5, toneDb: -10.5, attackMs: 180, holdMs: 220, releaseMs: 850
-    };
-    const atk = duckCfg.attackMs / 1000;
-    const hold = duckCfg.holdMs / 1000;
-    const rel = duckCfg.releaseMs / 1000;
-    const ambLow = Math.pow(10, duckCfg.ambienceDb / 20);
-    const toneLow = Math.pow(10, duckCfg.toneDb / 20);
-
-    const tPre = Math.max(c.currentTime, whenCtx - atk);
-    const tEnd = whenCtx + playDur + hold;
-
-    this.ambDuck.gain.setValueAtTime(1.0, tPre);
-    this.ambDuck.gain.linearRampToValueAtTime(ambLow, whenCtx);
-    this.ambDuck.gain.setValueAtTime(ambLow, tEnd);
-    this.ambDuck.gain.linearRampToValueAtTime(1.0, tEnd + rel);
-
-    this.toneDuck.gain.setValueAtTime(1.0, tPre);
-    this.toneDuck.gain.linearRampToValueAtTime(toneLow, whenCtx);
-    this.toneDuck.gain.setValueAtTime(toneLow, tEnd);
-    this.toneDuck.gain.linearRampToValueAtTime(1.0, tEnd + rel);
-
-    src.start(whenCtx, trimStart, playDur);
-    this.activeVoiceSources.add(src);
-    src.onended = () => this.activeVoiceSources.delete(src);
-  }
-
-  /* ── Start Full Synchronized Breathing Session ── */
-  async startSession({ pattern, durationMin, countdownOn, voiceId, soundscape, toneCueOn, devUnlocked, arousal = 0.2, onFrame, onComplete }) {
-    this.stopSession();
-    const ctx = this.ensureContext();
-    await this.loadMixConfig();
-
-    const tl = buildBreathTimeline({
-      pattern, durationMin, countdownOn, voiceId, devUnlocked, mixConfig: this.mixConfig
-    });
-
-    // Preload ALL voice clips needed for this session BEFORE starting (< 3 ms playback!)
-    if (voiceId && voiceId !== 'off') {
-      await this.preloadVoiceClips(voiceId, tl.voiceEvents.map(e => e.clipKey));
+    if (kind === 'waves') {
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 0.11;
+      lfoGain.gain.value = 0.14;
+      lfo.connect(lfoGain);
+      lfoGain.connect(envGain.gain);
+      lfo.start();
+      this.soundscapeNodes.push(lfo, lfoGain);
     }
 
-    this.session = { tl, voiceId, soundscape, toneCueOn: !!toneCueOn, pattern };
+    src.connect(filter);
+    filter.connect(envGain);
+    envGain.connect(this.ambBus);
+    src.start();
+    this.soundscapeNodes.push(src, filter, envGain);
+  }
+
+  stopSoundscape() {
+    this.soundscapeNodes.forEach(n => {
+      try { if (n.stop) n.stop(); } catch {}
+      try { if (n.disconnect) n.disconnect(); } catch {}
+    });
+    this.soundscapeNodes = [];
+  }
+
+  scheduleBreathCue(kind, when, dur) {
+    if (!this.ctx || dur < 0.25 || (kind !== 'in' && kind !== 'out')) return;
+    const ctx = this.ctx;
+    const d = Math.min(dur, 6);
+    const freqs = kind === 'in' ? [220, 277.18, 329.63] : [196, 246.94, 293.66];
+    freqs.forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, when);
+      osc.frequency.linearRampToValueAtTime(kind === 'in' ? f * 1.03 : f * 0.97, when + d * 0.9);
+      const peak = 0.048 - idx * 0.01;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(peak, when + Math.min(0.45, d * 0.28));
+      g.gain.linearRampToValueAtTime(0.0001, when + d - 0.04);
+      osc.connect(g);
+      g.connect(this.cueBus);
+      osc.start(when);
+      osc.stop(when + d);
+      this.activeToneNodes.push(osc);
+    });
+  }
+
+  _scheduleVoiceAt(voiceId, ev, when) {
+    if (!this.ctx) return;
+    const ctx = this.ctx;
+    const buf = ev.buffer || this.bufferCache.get(`${voiceId}/${ev.clipKey}`) || this.bufferCache.get(`${voiceId}/${ev.baseKey}`);
+    if (!buf) return;
+
+    const trimStart = Math.max(0, ev.trimStart || 0);
+    const playDur = Math.max(0.2, Math.min(buf.duration - trimStart, (ev.trimEnd ? ev.trimEnd - trimStart : buf.duration)));
+    const totalDb = (ev.gainCompDb || 0) + (ev.gainDb || 0);
+    const linGain = Math.pow(10, totalDb / 20);
+
+    const pre = Math.max(ctx.currentTime, when - 0.18);
+    this.ambBus.gain.cancelScheduledValues(pre);
+    this.ambBus.gain.setValueAtTime(this.ambBus.gain.value, pre);
+    this.ambBus.gain.linearRampToValueAtTime(0.16, when + 0.05);
+    this.ambBus.gain.setValueAtTime(0.16, when + playDur + 0.22);
+    this.ambBus.gain.linearRampToValueAtTime(0.34, when + playDur + 0.95);
+
+    this.cueBus.gain.cancelScheduledValues(pre);
+    this.cueBus.gain.setValueAtTime(this.cueBus.gain.value, pre);
+    this.cueBus.gain.linearRampToValueAtTime(0.08, when + 0.05);
+    this.cueBus.gain.setValueAtTime(0.08, when + playDur + 0.22);
+    this.cueBus.gain.linearRampToValueAtTime(0.26, when + playDur + 0.95);
+
+    const src = ctx.createBufferSource();
+    const g = ctx.createGain();
+    src.buffer = buf;
+    g.gain.value = linGain;
+    src.connect(g);
+    g.connect(this.voiceIn);
+    this.activeVoiceSources.add(src);
+    src.onended = () => this.activeVoiceSources.delete(src);
+    src.start(when, trimStart, playDur);
+  }
+
+  startTactileSession({ minutes = 2, soundscape = 'waves', onFrame, onComplete }) {
+    this.stopSession();
+    this.ensureContext();
+    this.startSoundscape(soundscape);
     this.running = true;
-    this.paused = false;
-    this.pauseOffsetSec = 0;
-    this.scheduledEvents.clear();
-    this.scheduledPhases.clear();
+    this.tactileMode = true;
+    this.tactileHolding = false;
+    this.tactileExpand = 0.22;
     this.onFrame = onFrame;
     this.onComplete = onComplete;
 
-    this.startSoundscape(soundscape, arousal);
-    if (this.keepAliveEl) this.keepAliveEl.play().catch(() => {});
+    const totalSec = Math.max(1, Math.min(30, Number(minutes) || 2)) * 60;
+    const startMs = performance.now();
+    let prevMs = startMs;
 
-    // Register Lock-Screen MediaSession
-    if ('mediaSession' in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: `Wavy · ${pattern.name}`,
-          artist: 'Respiración guiada',
-          album: 'Wavy Calma'
+    const tick = () => {
+      if (!this.running || !this.tactileMode) return;
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - prevMs) / 1000);
+      prevMs = now;
+      const elapsed = (now - startMs) / 1000;
+      if (elapsed >= totalSec) {
+        this.stopSession();
+        if (this.onComplete) this.onComplete({ totalSec });
+        return;
+      }
+      this.tactileExpand = this.tactileHolding
+        ? Math.min(1.0, this.tactileExpand + dt / 4.0)
+        : Math.max(0.14, this.tactileExpand - dt / 6.0);
+      if (this.onFrame) {
+        this.onFrame({
+          sessionSec: elapsed,
+          totalSec,
+          remTotal: Math.ceil(totalSec - elapsed),
+          expand: this.tactileExpand,
+          phaseProg: this.tactileExpand,
+          kind: this.tactileHolding ? 'in' : 'out',
+          label: this.tactileHolding ? 'Inhala (mantén)' : 'Exhala (suelta)',
+          sub: `${Math.ceil(totalSec - elapsed)} s · Modo táctil`
         });
-        navigator.mediaSession.setActionHandler('pause', () => this.togglePause());
-        navigator.mediaSession.setActionHandler('play', () => this.togglePause());
-      } catch {}
-    }
-
-    this.playStartCtxTime = ctx.currentTime + 0.06;
-    this._startSchedulerLoop();
+      }
+    };
+    tick();
+    this.schedulerTimer = setInterval(tick, 40);
   }
 
-  _startSchedulerLoop() {
-    if (this.schedulerTimer) clearInterval(this.schedulerTimer);
-    const lookahead = 0.30; // 300ms ahead -> sample-accurate ±0.5ms!
+  setTactileHold(down) {
+    const prev = this.tactileHolding;
+    this.tactileHolding = !!down;
+    if (this.running && this.tactileMode && prev !== this.tactileHolding && this.ctx) {
+      this.scheduleBreathCue(this.tactileHolding ? 'in' : 'out', this.ctx.currentTime + 0.02, this.tactileHolding ? 3.6 : 4.8);
+    }
+  }
+
+  skipHoldToRecovery() {
+    if (!this.running || !this.session || !this.ctx || this.paused) return false;
+    const sessionSec = this.ctx.currentTime - this.playStartCtxTime;
+    const cur = this.session.tl.phases.find(p => sessionSec >= p.start && sessionSec < p.end);
+    if (!cur || !cur.isWimHofHold || (sessionSec - cur.start < 5.0)) return false;
+    this._stopActiveVoices();
+    this.playStartCtxTime = this.ctx.currentTime - (cur.recoveryAt - 0.05);
+    return true;
+  }
+
+  async startSession({ pattern, minutes = 2, countdown = true, voiceId = 'dany', soundscape = 'waves', impulse = false, devUnlocked = false, onFrame, onComplete }) {
+    this.stopSession();
+    const mixConfig = await this.loadMixConfig();
+    const ctx = this.ensureContext();
+    this.onFrame = onFrame;
+    this.onComplete = onComplete;
+
+    const tl = buildBreathTimeline({ pattern, minutes, countdown, voiceId, devUnlocked, impulse, mixConfig });
+
+    if (voiceId && voiceId !== 'off') {
+      await this.preloadVoiceClips(voiceId, tl.voiceEvents.map(v => v.clipKey), devUnlocked);
+    }
+
+    this.startSoundscape(soundscape);
+    this.running = true;
+    this.paused = false;
+    this.tactileMode = false;
+    this.playStartCtxTime = ctx.currentTime + 0.06;
+    this.session = { tl, scheduledPhases: new Set(), scheduledVoices: new Set(), voiceId };
 
     const tick = () => {
       if (!this.running || this.paused || !this.session) return;
-      const ctx = this.ctx;
-      const sessionSec = ctx.currentTime - this.playStartCtxTime;
-      const { tl, voiceId, toneCueOn } = this.session;
+      const nowCtx = ctx.currentTime;
+      const sessionSec = Math.max(0, nowCtx - this.playStartCtxTime);
 
       if (sessionSec >= tl.totalSec) {
-        const doneCb = this.onComplete;
+        const total = tl.totalSec;
         this.stopSession();
-        if (doneCb) doneCb();
+        if (this.onComplete) this.onComplete({ totalSec: total });
         return;
       }
 
-      // Schedule upcoming voice clips
-      for (const ev of tl.voiceEvents) {
-        if (!this.scheduledEvents.has(ev.id) && ev.start >= sessionSec - 0.05 && ev.start <= sessionSec + lookahead) {
-          this.scheduledEvents.add(ev.id);
-          const when = Math.max(ctx.currentTime + 0.01, this.playStartCtxTime + ev.start);
-          this._scheduleVoiceAt(voiceId, ev, when);
+      const horizon = sessionSec + 0.25;
+      tl.phases.forEach((p, idx) => {
+        if (!this.session.scheduledPhases.has(idx) && p.start <= horizon && p.start >= sessionSec - 0.08) {
+          this.session.scheduledPhases.add(idx);
+          this.scheduleBreathCue(p.kind, this.playStartCtxTime + p.start, p.dur);
         }
-      }
+      });
 
-      // Schedule upcoming breath tone cues
-      if (toneCueOn) {
-        for (const ph of tl.phases) {
-          if (!this.scheduledPhases.has(ph.id) && ph.start >= sessionSec - 0.05 && ph.start <= sessionSec + lookahead) {
-            this.scheduledPhases.add(ph.id);
-            const when = Math.max(ctx.currentTime + 0.01, this.playStartCtxTime + ph.start);
-            this.scheduleBreathCue(ph.kind, when, ph.dur);
+      if (voiceId && voiceId !== 'off') {
+        tl.voiceEvents.forEach((ev, idx) => {
+          if (!this.session.scheduledVoices.has(idx) && ev.start <= horizon && ev.start >= sessionSec - 0.1) {
+            this.session.scheduledVoices.add(idx);
+            this._scheduleVoiceAt(voiceId, ev, Math.max(nowCtx + 0.01, this.playStartCtxTime + ev.start));
           }
-        }
+        });
       }
 
-      // Compute exact current visual frame from master AudioContext clock
       if (this.onFrame) {
-        const curPhase = tl.phases.find(p => sessionSec >= p.start && sessionSec < p.end) || tl.phases[tl.phases.length - 1];
-        const phaseElapsed = Math.max(0, sessionSec - curPhase.start);
-        const phaseProg = Math.max(0, Math.min(1, phaseElapsed / Math.max(curPhase.dur, 0.01)));
-        const remPhase = Math.max(0, Math.ceil(curPhase.dur - phaseElapsed));
-        const remTotal = Math.max(0, Math.ceil(tl.totalSec - sessionSec));
+        const cur = tl.phases.find(p => sessionSec >= p.start && sessionSec < p.end) || tl.phases[tl.phases.length - 1];
+        const elapsed = Math.max(0, sessionSec - cur.start);
+        const phaseProg = Math.max(0, Math.min(1, elapsed / Math.max(0.01, cur.dur)));
+        const remPhase = Math.max(0, Math.ceil(cur.dur - elapsed));
 
-        // Smooth sinusoidal orb expansion
         let expand = 0.25;
-        if (curPhase.kind === 'in') {
-          if (curPhase.double) {
-            // Stanford double inhale: 0->0.72 first 65%, brief pause, 0.72->1.0 last 35%
-            expand = phaseProg < 0.65
-              ? (0.5 - 0.5 * Math.cos(Math.PI * (phaseProg / 0.65))) * 0.72
-              : 0.72 + (0.5 - 0.5 * Math.cos(Math.PI * ((phaseProg - 0.65) / 0.35))) * 0.28;
-          } else {
-            expand = 0.5 - 0.5 * Math.cos(Math.PI * phaseProg);
-          }
-        } else if (curPhase.kind === 'hold') {
-          expand = 1.0;
-        } else if (curPhase.kind === 'out') {
-          expand = 0.5 + 0.5 * Math.cos(Math.PI * phaseProg);
-        } else if (curPhase.kind === 'holdOut') {
-          expand = 0.06;
-        } else if (curPhase.kind === 'countdown' || curPhase.kind === 'intro') {
-          expand = 0.25 + 0.08 * Math.sin(sessionSec * 1.4);
-        }
+        if (cur.kind === 'in') {
+          expand = cur.double
+            ? (phaseProg < 0.65 ? (0.5 - 0.5 * Math.cos(Math.PI * (phaseProg / 0.65))) * 0.72 : 0.72 + (0.5 - 0.5 * Math.cos(Math.PI * ((phaseProg - 0.65) / 0.35))) * 0.28)
+            : (0.5 - 0.5 * Math.cos(Math.PI * phaseProg));
+        } else if (cur.kind === 'hold') expand = 1.0;
+        else if (cur.kind === 'out') expand = 0.5 + 0.5 * Math.cos(Math.PI * phaseProg);
+        else if (cur.kind === 'holdOut') expand = 0.08;
 
-        const sub = curPhase.kind === 'countdown'
-          ? `Comenzamos en ${remPhase} s`
-          : (curPhase.breath ? `Respiración ${curPhase.breath}/${curPhase.totalBreaths}` : `${remPhase} s`);
+        const sub = cur.isWimHofHold
+          ? `${remPhase} s · Toca el mar si necesitas inhalar`
+          : (cur.breath ? `Respiración ${cur.breath}/${cur.totalBreaths}` : `${remPhase} s`);
 
         this.onFrame({
           sessionSec,
           totalSec: tl.totalSec,
-          remTotal,
+          remTotal: Math.max(0, Math.ceil(tl.totalSec - sessionSec)),
           expand,
           phaseProg,
-          kind: curPhase.kind,
-          label: curPhase.label,
+          kind: cur.kind,
+          label: cur.label,
           sub
         });
       }
@@ -801,7 +654,7 @@ export class WavyAudioEngine {
   }
 
   togglePause() {
-    if (!this.running || !this.ctx) return false;
+    if (!this.running || !this.ctx || this.tactileMode) return false;
     if (!this.paused) {
       this.paused = true;
       this.pauseOffsetSec = Math.max(0, this.ctx.currentTime - this.playStartCtxTime);
@@ -819,17 +672,17 @@ export class WavyAudioEngine {
   _stopActiveVoices() {
     this.activeVoiceSources.forEach(s => { try { s.stop(); } catch {} });
     this.activeVoiceSources.clear();
-    this.activeToneNodes.forEach(n => { try { if (n.stop) n.stop(); } catch {} });
+    this.activeToneNodes.forEach(n => { try { n.stop(); } catch {} });
     this.activeToneNodes = [];
   }
 
   stopSession() {
     this.running = false;
     this.paused = false;
+    this.tactileMode = false;
     if (this.schedulerTimer) { clearInterval(this.schedulerTimer); this.schedulerTimer = 0; }
     this._stopActiveVoices();
     this.stopSoundscape();
-    if (this.keepAliveEl) { try { this.keepAliveEl.pause(); } catch {} }
     this.session = null;
   }
 }

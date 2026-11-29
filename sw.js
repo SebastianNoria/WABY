@@ -1,17 +1,19 @@
-/* Wavy V2.00NM Service Worker
-   - Network-First for HTML/CSS/JS/JSON (always serves latest app updates)
-   - Cache-First for versioned MP3 audio (?v=38) -> Zero-Latency (< 3ms) voice triggers! */
-const VERSION = 'wavy-v38';
+/* Wavy V3.00NM Service Worker
+   - Network-First for HTML/CSS/JS/JSON (always serves latest updates cleanly)
+   - Cache-First for versioned MP3 audio -> Zero-Latency (< 3ms) studio voices! */
+const VERSION = 'wavy-v41';
 const CACHE_NAME = 'wavy-cache-' + VERSION;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './css/wavy.css?v=38',
+  './css/wavy.css?v=41',
+  './js/icons.js',
   './js/state.js',
   './js/science.js',
   './js/art.js',
   './js/audio.js',
-  './js/app.js?v=38',
+  './js/p2p.js',
+  './js/app.js?v=41',
   './manifest.webmanifest'
 ];
 
@@ -36,7 +38,6 @@ self.addEventListener('fetch', (event) => {
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
 
-  // Cache-First for MP3 audio (fixes 400-1800ms network stall on every voice phrase!)
   if (reqUrl.pathname.endsWith('.mp3')) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
@@ -53,7 +54,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First for app code & JSON
   event.respondWith(
     fetch(event.request, { cache: 'no-store' })
       .then((res) => {

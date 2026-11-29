@@ -1,588 +1,1028 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="lino">
+<html lang="es" data-theme="pulcritud" data-finish="chromatic">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#F7F4EE">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>Wavy · Calma, Constancia y Claridad</title>
+  <meta name="format-detection" content="telephone=no">
+  <title>Wavy · Donde tu calma se encuentra con los tuyos</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./css/wavy.css?v=38">
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/wavy.css?v=41">
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js" crossorigin="anonymous" defer></script>
 </head>
 <body>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <div class="shell">
-    <!-- MASTHEAD -->
-    <header class="masthead">
-      <div class="brand-lockup">
-        <h1 class="brand-word">Wavy</h1>
-        <span class="brand-ver">V2.00NM</span>
+  <!-- DAY-1 TWO-BREATH CONCENTRIC COAST SPLASH (0ms block on daily return!) -->
+  <div id="wavySplashOverlay" class="splash-overlay" hidden>
+    <canvas id="wavySplashSea"></canvas>
+    <button id="splashSkipBtn" class="mast-btn" style="position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;z-index:3">Omitir →</button>
+    <div style="position:relative;z-index:2;text-align:center;pointer-events:none;padding:0 24px">
+      <h1 style="font-family:var(--serif);font-size:56px;font-weight:400;margin:0 0 8px">Wavy</h1>
+      <p id="splashCue" style="font-family:var(--serif);font-style:italic;font-size:20px;margin:0 0 10px;color:#38383C">Mantén presionado para inhalar con el mar</p>
+      <div id="splashDots" style="font-size:13px;letter-spacing:0.25em;color:#6E6E73">○ ○</div>
+    </div>
+  </div>
+
+  <!-- EX-LIBRIS EDITORIAL COVER ONBOARDING -->
+  <div id="onboardingSheet" class="modal-sheet" hidden>
+    <div class="cover-plate">
+      <div style="text-align:center">
+        <div class="eyebrow">Edición Personal · Privacidad Local</div>
+        <h2 style="font-family:var(--serif);font-size:36px;font-weight:400;margin:6px 0 4px">Wavy</h2>
+        <p style="font-family:var(--serif);font-style:italic;color:var(--muted);margin:0">Donde tu calma se encuentra con los tuyos</p>
       </div>
-      <div class="masthead-actions">
-        <button id="guideBtn" class="icon-btn" aria-label="Guía de Wavy" title="Guía">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.1-2.5 3.8"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+      <div class="cover-rule">Tu identidad</div>
+      <div style="display:grid;gap:12px">
+        <div>
+          <label class="eyebrow" for="obNameInp">Tu nombre</label>
+          <input id="obNameInp" class="line-input" type="text" maxlength="28" placeholder="Ej. Sebastián">
+        </div>
+        <div>
+          <label class="eyebrow" for="obHandleInp">Tu @usuario (para vínculos y perfil público)</label>
+          <input id="obHandleInp" class="line-input" type="text" maxlength="22" placeholder="ej. sebastian">
+        </div>
+        <div>
+          <span class="eyebrow" style="display:block;margin-bottom:6px">Ritmo biológico principal</span>
+          <div style="display:flex;gap:8px">
+            <button type="button" id="obBioFemaleBtn" class="chip on" style="flex:1;justify-content:center">Mujer · Ciclo</button>
+            <button type="button" id="obBioMaleBtn" class="chip" style="flex:1;justify-content:center">Hombre · Fuerza somática</button>
+          </div>
+        </div>
+      </div>
+      <div class="cover-rule">Enfoque de 90 días</div>
+      <div id="obHabitGrid" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px"></div>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--muted);margin:12px 0 16px;cursor:pointer">
+        <input type="checkbox" id="obConsentChk" checked style="margin-top:3px">
+        <span>Mis registros viven localmente en mi dispositivo bajo mi control (Aviso LFPDPPP · Bienestar general no médico).</span>
+      </label>
+      <div style="display:flex;gap:8px">
+        <button type="button" id="obStartBtn" class="btn" style="flex:1">Entrar a mi espacio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STANDALONE PUBLIC SUBSTACK/MEDIUM READER (#/username & #/username/postId) -->
+  <div id="publicReaderOverlay" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:20px">
+        <span style="font-family:var(--serif);font-size:22px">Wavy · Publicación</span>
+        <button type="button" id="pubBackAppBtn" class="btn ghost sm">← Volver a mi espacio</button>
+      </div>
+      <div id="pubContent"></div>
+    </div>
+  </div>
+
+  <!-- MAIN EDITORIAL SINGLE-PLANE BOOK -->
+  <div class="book">
+    <!-- CENTERED LITERARY MASTHEAD -->
+    <header id="masthead" class="masthead">
+      <div class="masthead-side">
+        <button type="button" id="mastheadHelpBtn" class="mast-btn" aria-label="Guía contextual" title="Guía de esta pantalla">
+          <svg class="w-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.9.8c0 1.7-2.5 2-2.5 3.6"/><circle cx="12" cy="17.2" r="0.7" fill="currentColor"/></svg>
         </button>
-        <button id="settingsBtn" class="icon-btn" aria-label="Ajustes y Perfil" title="Ajustes">
-          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2" fill="var(--card)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2" fill="var(--card)"/></svg>
+      </div>
+      <div id="mastheadBrand" class="masthead-center" title="Ajustes">
+        <h1 class="mast-word">Wavy</h1>
+        <p class="mast-tagline">Donde tu calma se encuentra con los tuyos</p>
+      </div>
+      <div class="masthead-side right">
+        <button type="button" id="mastheadMeBtn" class="mast-btn" title="Mi Perfil y Sello 3D">Yo</button>
+        <button type="button" id="mastheadSettingsBtn" class="mast-btn" aria-label="Ajustes" title="Ajustes">
+          <svg class="w-ico" viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.1" fill="var(--paper)"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.1" fill="var(--paper)"/></svg>
         </button>
       </div>
     </header>
 
-    <main>
-    <!-- ======================================================================
-         VIEW 1: HOY (CUIDADO · Micro-EMA Orgánico en 15 segundos)
-         ====================================================================== -->
-    <section id="v-today" class="view active">
-      <!-- Hero Segmented Balance Arc -->
-      <section class="hero-ring-wrap">
-        <svg id="todayRingSvg" class="hero-ring-svg" viewBox="0 0 260 260" aria-label="Tu equilibrio hoy"></svg>
-        <div class="hero-quick-row">
-          <button id="heroCostaBtn" class="pill-btn">Pausa en Costa</button>
-          <button id="heroSunBtn" class="hero-circle-btn" aria-label="Ir a Tu Sol" title="Ver Tu Sol">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>
-          </button>
-          <button id="heroQuickNoteBtn" class="hero-circle-btn" aria-label="Nota rápida" title="Escribir una línea">
-            <svg viewBox="0 0 24 24"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4 18-7z"/></svg>
-          </button>
-        </div>
-        <div id="todayPillarsStrip" class="pillars-strip"></div>
-      </section>
+    <main class="app-views">
+      <!-- ==================================================================
+           VISTA 1 · CUIDADO (Bienestar · Hábito)
+           ================================================================== -->
+      <section id="v-cuidado">
+        <nav class="tabs" aria-label="Secciones de Cuidado">
+          <button type="button" class="tab on" data-cuidado-sub="bienestar">Bienestar</button>
+          <button type="button" class="tab" data-cuidado-sub="habito">Hábito</button>
+        </nav>
 
-      <!-- Russell 2D Circumplex Watercolor Aura Field -->
-      <div class="section-head">
-        <h2>Emociones de hoy</h2>
-        <span id="emoCounter" class="section-meta">0 / 3 elegidas</span>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin:-6px 0 12px">Toca las auras que resuenan contigo ahora mismo.</p>
-      <div id="emotionAuraField" class="aura-field" role="group" aria-label="Emociones de hoy"></div>
+        <!-- SUB-TAB 1A: BIENESTAR -->
+        <div id="sub-bienestar">
+          <!-- Weekly Emotional Glyph Strip -->
+          <div id="wkStrip" class="wk-strip"></div>
 
-      <!-- 5 Tactile 1-Tap Circular Rituals -->
-      <div class="section-head">
-        <h2>Tus rituales suaves</h2>
-        <span class="section-meta">Toca para registrar</span>
-      </div>
-      <div id="ritualsGrid" class="rituals-grid"></div>
-
-      <!-- Single-Item Sleep Quality Scale (SQS) + Wake Time (SRM) -->
-      <div class="section-head">
-        <h2>Descanso de hoy</h2>
-        <span class="section-meta">SQS · Ritmo</span>
-      </div>
-      <div class="card">
-        <div class="sleep-row">
-          <span style="font-size:14px;color:var(--ink-soft)">¿Cómo amaneciste?</span>
-          <span id="sleepValLbl" class="sleep-val">Sin registrar</span>
-        </div>
-        <input id="sleepRange" class="clean-range" type="range" min="0" max="10" step="1" value="7">
-        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px">
-          <span>Agotado</span><span>Reparador</span>
-        </div>
-        <div class="wake-row">
-          <span>Hora aproximada al despertar</span>
-          <input id="wakeTimeInput" class="wake-input" type="time" value="07:30">
-        </div>
-      </div>
-
-      <!-- Habit & Honest Daily Check -->
-      <div class="section-head">
-        <h2>Tu hábito</h2>
-        <button id="changeHabitBtn" class="pill-btn soft sm">Cambiar ▾</button>
-      </div>
-      <div class="card">
-        <div class="habit-head">
-          <h3 id="habitNameLbl" class="habit-title">Pantallas sin fin</h3>
-          <span id="habitDayPill" class="habit-day-pill">Día 1 / 90</span>
-        </div>
-        <p id="habitQuoteLbl" class="habit-quote"></p>
-        <div class="honesty-row" id="honestyRow">
-          <button class="honesty-btn" data-hc="fluyo">Fluyó</button>
-          <button class="honesty-btn" data-hc="costo">Costó, sostuve</button>
-          <button class="honesty-btn" data-hc="nopude">Hoy no pude</button>
-        </div>
-      </div>
-
-      <!-- Optional 1-Line Prospective Cycle (Female) / Strength (Male) -->
-      <div id="optionalBioCard" class="card" style="margin-top:14px;display:none"></div>
-    </section>
-
-    <!-- ======================================================================
-         VIEW 2: CALMA (REGULACIÓN COSTA + CONSTANCIA 6 SOLES 90 DÍAS)
-         ====================================================================== -->
-    <section id="v-calma" class="view">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-        <div class="subtabs">
-          <button class="subtab on" data-csub="costa">Regulación</button>
-          <button class="subtab" data-csub="sol">Constancia</button>
-        </div>
-        <span id="calmaMetaLbl" class="section-meta">Hora solar</span>
-      </div>
-
-      <!-- SUB 1: REGULACIÓN (LIVING OPTICAL OCEAN COAST) -->
-      <section id="pane-costa">
-        <div class="art-stage" id="oceanStage">
-          <canvas id="oceanGL"></canvas>
-          <canvas id="oceanOv"></canvas>
-          <div class="stage-top">
-            <div class="stage-metric">
-              <div id="tidePctLbl" class="big">18%</div>
-              <div id="tideStateLbl" class="lbl">Mar en calma</div>
+          <!-- 19 Emotions + 3D Flip Aura Poster with Vector Crystal Gems -->
+          <div class="sec">
+            <div class="hd">
+              <span class="hd-title">¿Cómo se siente hoy?</span>
+              <span id="moodCountMeta" class="hd-meta">0 / 3 elegidas</span>
             </div>
-            <div class="stage-top-actions">
-              <span id="breathRemChip" class="glass-chip" style="display:none">05:00</span>
-              <button id="pauseBreathBtn" class="glass-chip" style="display:none">Pausar</button>
-            </div>
-          </div>
-          <div class="stage-bottom">
-            <div class="glass-dock">
-              <div class="tide-row">
-                <span>Marea</span>
-                <input id="tideSlider" type="range" min="0" max="100" value="18">
-                <button id="startBreathBtn" class="pill-btn sm" style="background:#FAF8F3;color:#1F1C1A">Respirar</button>
+
+            <div class="mood-flip-scene">
+              <div id="moodFlipInner" class="mood-flip-inner">
+                <!-- FRONT: Calm Pills on Paper -->
+                <div class="mood-face front">
+                  <div id="moodCoreGrid" class="mood-grid"></div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+                    <button type="button" id="moodMoreToggle" class="link-toggle">Más matices (13) ▾</button>
+                    <button type="button" id="moodFlipToBackBtn" class="link-toggle" style="color:var(--crimson);font-weight:600" hidden>Ver tu mapa de colores →</button>
+                  </div>
+                  <div id="moodMoreGrid" class="mood-grid" style="margin-top:8px" hidden></div>
+                </div>
+
+                <!-- BACK: Blended Aura Poster + Draggable Vector Gems + 9:16 Stories -->
+                <div class="mood-face back">
+                  <div id="moodPosterStage" class="mood-poster-stage">
+                    <canvas id="moodMapCanvas"></canvas>
+                    <div id="moodStickerLayer" class="mood-sticker-layer"></div>
+                    <div class="mood-poster-caption">
+                      <div>
+                        <span class="eyebrow" style="color:#5B554E">Tu mapa de hoy</span>
+                        <h4 id="moodPosterTitle">Calma</h4>
+                      </div>
+                      <span style="font-family:var(--serif);font-size:15px;opacity:0.75">Wavy</span>
+                    </div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+                    <button type="button" id="moodFlipToFrontBtn" class="btn ghost sm">← Emociones</button>
+                    <div style="display:flex;gap:6px">
+                      <button type="button" id="openGemTrayBtn" class="btn soft sm">+ Gemas</button>
+                      <button type="button" id="shareMoodStoriesBtn" class="btn sm">Compartir Stories</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Breathing Pattern Selector -->
-        <div class="section-head" style="margin-top:18px">
-          <h2>Ritmo de respiración</h2>
-          <span id="patDescMini" class="section-meta">4 · 6</span>
-        </div>
-        <div id="patChips" class="chip-scroll"></div>
-        <p id="patFullDesc" style="font-size:13px;color:var(--muted);margin:4px 0 14px"></p>
+          <!-- LAYER 1: 5 Daily Regulatory Anchors + Sleep SQS & Wake Time (15s Surface) -->
+          <div class="sec">
+            <div class="hd">
+              <span class="hd-title">Anclas de cuidado hoy</span>
+              <span id="anchorsMeta" class="hd-meta">Toque directo</span>
+            </div>
+            <div id="anchorsRow" class="anchors-row"></div>
 
-        <!-- Custom Pattern Editor (only when 'custom' selected) -->
-        <div id="customPatBox" class="soft-card" style="display:none;margin-bottom:14px">
-          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center">
-            <label style="font-size:11px;color:var(--muted)">Inhala<input id="cpIn" class="field-input" type="number" min="1" max="15" value="4" style="margin-top:4px;padding:6px;text-align:center"></label>
-            <label style="font-size:11px;color:var(--muted)">Sostén<input id="cpHold" class="field-input" type="number" min="0" max="15" value="2" style="margin-top:4px;padding:6px;text-align:center"></label>
-            <label style="font-size:11px;color:var(--muted)">Exhala<input id="cpOut" class="field-input" type="number" min="1" max="20" value="6" style="margin-top:4px;padding:6px;text-align:center"></label>
-            <label style="font-size:11px;color:var(--muted)">Vacío<input id="cpEmpty" class="field-input" type="number" min="0" max="15" value="0" style="margin-top:4px;padding:6px;text-align:center"></label>
-          </div>
-        </div>
-
-        <!-- Duration + Countdown + Tone Cue -->
-        <div class="card" style="display:flex;flex-direction:column;gap:12px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-            <span style="font-size:13px;color:var(--ink-soft)">Duración</span>
-            <div style="display:flex;gap:6px" id="durChips">
-              <button class="chip" data-dur="2">2 min</button>
-              <button class="chip on" data-dur="5">5 min</button>
-              <button class="chip" data-dur="10">10 min</button>
-            </div>
-          </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-            <span style="font-size:13px;color:var(--ink-soft)">Cuenta previa · Tono guía</span>
-            <div style="display:flex;gap:6px">
-              <button id="cdToggleChip" class="chip on">Inicio 12 s</button>
-              <button id="toneToggleChip" class="chip on">Tono suave</button>
-            </div>
-          </div>
-          <div>
-            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px">Voz guía (Estudio)</div>
-            <div id="voiceChips" class="chip-scroll"></div>
-          </div>
-          <div>
-            <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px">Paisaje sonoro</div>
-            <div id="scapeChips" class="chip-scroll"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SUB 2: CONSTANCIA (6 MUSEUM-GRADE DAY-BY-DAY EVOLVING SUNS) -->
-      <section id="pane-sol" style="display:none">
-        <div class="art-stage" id="sunStage">
-          <canvas id="sunGL"></canvas>
-          <canvas id="sunOv"></canvas>
-          <div class="stage-top">
-            <div id="sunMetricBox" class="stage-metric">
-              <div id="sunPctLbl" class="big">5.0%</div>
-              <div id="sunDayLbl" class="lbl">Día 1 de 90 · Chispa viva</div>
-            </div>
-            <div class="stage-top-actions">
-              <button id="compareYesterdayBtn" class="glass-chip">Ayer ↔ Hoy</button>
-              <button id="trailerBtn" class="glass-chip">Viaje 90d</button>
-            </div>
-          </div>
-          <div class="stage-bottom">
-            <div class="glass-dock">
-              <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px">
-                <span id="sunNameDock">Sol de Ámbar · Luz Volumétrica</span>
-                <span id="sunShieldDock" style="opacity:.8">Mantén pulsado para respirar</span>
+            <div style="margin-top:18px">
+              <div class="sl-row">
+                <span class="eyebrow">Calidad de sueño anoche (SQS)</span>
+                <span id="sleepSqsVal" style="font-family:var(--serif);font-size:18px">Sin registrar</span>
               </div>
-              <div id="sunDevScrubRow" class="tide-row" style="margin-top:8px;display:none">
-                <span>Día</span>
-                <input id="sunDayScrub" type="range" min="5" max="100" step="0.5" value="5">
-                <span id="sunScrubVal">5%</span>
+              <input id="sleepSqsRange" type="range" min="0" max="10" step="1" value="7">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+                <span style="font-size:12.5px;color:var(--muted)">Hora aproximada al despertar</span>
+                <input id="wakeTimeInp" class="inline-time" type="time" value="07:30">
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- 5 Daily Pillars of Your Sun -->
-        <div class="card" style="margin-top:14px">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-            <strong style="font-size:13.5px;font-weight:500">Los 5 pilares de hoy</strong>
-            <span id="sunPillarsCount" class="section-meta">0 / 5 encendidos</span>
+          <!-- LAYER 2: Progressive Multidisciplinary Biopsychosocial Profile (24 Validated Signals) -->
+          <div class="sec">
+            <button type="button" id="bioLayer2Toggle" class="bio-layer2-head">
+              <div>
+                <div class="hd-title" style="font-size:19px">Perfil biopsicosocial del día</div>
+                <div style="font-size:12px;color:var(--muted)">Cuerpo · Nutrición · Mente · Vínculo (para ti y tus especialistas)</div>
+              </div>
+              <span id="bioLoggedBadge" class="hd-meta">Afina hoy ▾</span>
+            </button>
+
+            <!-- Contextual Smart Suggestions (Always gentle, 1 tap) -->
+            <div id="bioSuggestedRow" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+
+            <div id="bioLayer2Body" hidden>
+              <div id="bioDomainTabs" class="bio-domain-tabs"></div>
+              <div id="bioCatGrid" class="bio-cat-grid"></div>
+              <div id="bioActiveDrawer" class="bio-drawer" hidden></div>
+
+              <div style="margin-top:14px">
+                <input id="bioNoteInp" class="line-input" type="text" maxlength="180" placeholder="Una línea opcional sobre tu día, comida o energía…">
+              </div>
+              <div id="bioHistoryList" style="margin-top:10px"></div>
+            </div>
           </div>
-          <div id="sunPillarsDetail" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center"></div>
-        </div>
 
-        <!-- 6 Museum Suns Gallery -->
-        <div class="section-head">
-          <h2>Colección Luz y Materia</h2>
-          <span class="section-meta">6 Soles</span>
-        </div>
-        <div id="sunGallery" class="sun-gallery"></div>
-      </section>
-    </section>
-
-    <!-- ======================================================================
-         VIEW 3: COMPAÑÍA (CÍRCULO SILENCIOSO · 41 ESCRITOS · DIARIO)
-         ====================================================================== -->
-    <section id="v-compania" class="view">
-      <div class="subtabs">
-        <button class="subtab on" data-psub="circulo">Círculo</button>
-        <button class="subtab" data-psub="escritos">Escritos</button>
-        <button class="subtab" data-psub="diario">Diario</button>
-      </div>
-
-      <!-- SUB 1: CÍRCULO (SILENT AURAS) -->
-      <section id="pane-circulo">
-        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
-          <div>
-            <p class="eyebrow">Tu círculo · Vínculos</p>
-            <h2 class="page-title">Presencia silenciosa</h2>
-            <p class="page-sub">Sin chats ruidosos. Solo saber que están ahí.</p>
+          <!-- FEMALE PROSPECTIVE + BAYESIAN CYCLE MODULE -->
+          <div id="femaleBioSec" class="sec no-rule">
+            <div class="hd">
+              <span class="hd-title">Ciclo y ritmo hormonal</span>
+              <select id="cycleGoalSelect" style="border:none;background:transparent;font-size:11.5px;color:var(--muted);font-weight:600;cursor:pointer">
+                <option value="menstrual">Ciclo menstrual ▾</option>
+                <option value="pms">Etapa sensible / SPM ▾</option>
+                <option value="no_bleed">Sin sangrado ▾</option>
+              </select>
+            </div>
+            <div class="bio-ring-row">
+              <svg id="cycleRingSvg" viewBox="0 0 84 84" width="78" height="78"></svg>
+              <div>
+                <div id="cyclePhaseTitle" style="font-family:var(--serif);font-size:19px">Registra tu ciclo</div>
+                <p id="cycleGuidance" style="margin:3px 0 10px;font-size:12.5px;color:var(--muted);line-height:1.42"></p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" id="logPeriodTodayBtn" class="btn soft sm">Marcar sangrado hoy</button>
+                  <button type="button" id="cycleCalToggle" class="btn ghost sm">Calendario ▾</button>
+                </div>
+              </div>
+            </div>
+            <div id="cycleCalBody" style="margin-top:14px" hidden>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <button type="button" id="calPrevBtn" class="mast-btn">‹</button>
+                <span id="calMonthLbl" style="font-family:var(--serif);font-size:17px"></span>
+                <button type="button" id="calNextBtn" class="mast-btn">›</button>
+              </div>
+              <div id="cycleCalGrid" class="cal-grid"></div>
+              <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px;font-size:11px;color:var(--muted)">
+                <span>● Periodo</span><span>◌ Previsto</span><span>○ Ventana central</span>
+              </div>
+            </div>
           </div>
-          <button id="addAllyBtn" class="pill-btn soft sm" style="margin-top:8px">+ Invitar</button>
-        </div>
 
-        <div id="circleAuraStage" class="circle-stage"></div>
-
-        <!-- Selected Ally Gentle Action Card -->
-        <div id="allyActionCard" class="gesture-card"></div>
-
-        <!-- Shared Brief Writing -->
-        <div class="soft-card" style="margin-top:12px">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span class="eyebrow" style="margin:0">Escrito compartido</span>
-            <span id="sharedNoteTime" style="font-size:11px;color:var(--muted)">14:20</span>
-          </div>
-          <p id="sharedNoteBody" style="margin:0;font-size:14px;color:var(--ink-soft)">“Hoy elegí ir más despacio después de comer.”</p>
-        </div>
-      </section>
-
-      <!-- SUB 2: ESCRITOS (ALL 41 LECTURAS.JSON + 16 NARRATED AUDIO PLAYERS) -->
-      <section id="pane-escritos" style="display:none">
-        <p class="eyebrow">Biblioteca · 41 lecturas</p>
-        <h2 class="page-title">Escritos para volver a ti</h2>
-        <div id="lecturaTopics" class="chip-scroll" style="margin-bottom:12px"></div>
-        <div id="lecturasList"></div>
-      </section>
-
-      <!-- SUB 3: DIARIO PERSONAL -->
-      <section id="pane-diario" style="display:none">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
-          <div>
-            <p class="eyebrow">Solo para ti</p>
-            <h2 class="page-title" style="margin-bottom:0">Tu diario</h2>
-          </div>
-          <button id="newNoteBtn" class="pill-btn sm">+ Escribir</button>
-        </div>
-        <div id="diarioComposer" class="card" style="display:none;margin-bottom:14px">
-          <textarea id="diarioText" class="field-input" rows="4" placeholder="Escribe con calma, sin editar ni juzgarte..."></textarea>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-            <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
-              <input id="diarioShareChk" type="checkbox"> Compartir frase con mi Círculo
-            </label>
-            <div style="display:flex;gap:6px">
-              <button id="cancelNoteBtn" class="pill-btn soft sm">Cancelar</button>
-              <button id="saveNoteBtn" class="pill-btn sm">Guardar</button>
+          <!-- MALE SOMATIC RHYTHM & 7-DAY ANTI-ANXIETY CALISTHENICS -->
+          <div id="maleBioSec" class="sec no-rule" hidden>
+            <div class="hd">
+              <span class="hd-title">Fuerza y descarga somática</span>
+              <select id="maleGoalSelect" style="border:none;background:transparent;font-size:11.5px;color:var(--muted);font-weight:600;cursor:pointer">
+                <option value="calm">Enfoque y calma ▾</option>
+                <option value="strength">Fuerza y control ▾</option>
+              </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px">
+              <div>
+                <div id="caliTodayTitle" style="font-family:var(--serif);font-size:19px"></div>
+                <div id="caliTodayFocus" style="font-size:12px;color:var(--muted)"></div>
+              </div>
+              <button type="button" id="caliPlanToggle" class="link-toggle">Plan 7d y agenda ▾</button>
+            </div>
+            <div id="caliDayTabs" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px" hidden></div>
+            <div id="caliTodayList"></div>
+            <div id="caliCalBody" style="margin-top:12px" hidden>
+              <div id="caliMonthGrid" class="cal-grid"></div>
             </div>
           </div>
         </div>
-        <div id="diarioList"></div>
+
+        <!-- SUB-TAB 1B: HÁBITO (90 Days + Privacy Eye + 80 Milestones + 7 Traditions + SOS) -->
+        <div id="sub-habito" hidden>
+          <div class="sec">
+            <div class="hd">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0">
+                <span id="activeHabitTitle" class="hd-title">Pantallas sin fin</span>
+                <button type="button" id="habitEyeBtn" class="mast-btn" title="Ocultar o mostrar en público">
+                  <svg class="w-ico" viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+                </button>
+              </div>
+              <button type="button" id="habitPickerToggle" class="link-toggle">Cambiar ▾</button>
+            </div>
+
+            <div id="habitPickerDrawer" style="padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:14px" hidden>
+              <div id="habitOptionsGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px"></div>
+              <div style="display:flex;gap:8px;margin-top:10px">
+                <input id="customHabitInp" class="line-input" type="text" maxlength="22" placeholder="O escribe un hábito propio…">
+                <button type="button" id="addCustomHabitBtn" class="btn soft sm">+ Crear</button>
+              </div>
+            </div>
+
+            <div id="habitPrivZone">
+              <div style="margin-bottom:14px">
+                <span class="eyebrow" style="display:block;margin-bottom:8px">¿Por qué te cuidas hoy?</span>
+                <div id="whyChipsGrid" class="why-grid"></div>
+              </div>
+
+              <!-- 90-Day Bar + Even/Odd Staggered Milestones -->
+              <div class="habit-bar-top">
+                <span id="habitPctLbl" class="habit-pct">1.1%</span>
+                <span id="habitDayLbl" class="hd-meta">Día 1 / 90</span>
+              </div>
+              <div class="habit-track"><div id="habitFillBar" class="habit-fill" style="width:1.1%"></div></div>
+              <div id="habitMarksWrap" class="marks-wrap"></div>
+
+              <!-- Swipeable Literary Wisdom & Milestone Explanation -->
+              <div id="sigBox" class="sig-box">
+                <p id="sigQuote" class="sig-quote"></p>
+                <div class="sig-foot">
+                  <span id="sigSource">Desliza ← → para otra reflexión</span>
+                  <button type="button" id="openSpiritModalBtn" class="link-toggle" style="color:var(--gold);font-weight:600">✦ Tradiciones</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live 24h Clock & ICS Alert -->
+            <div id="habitClockStrip" class="clock-strip">
+              <div>
+                <span class="eyebrow" style="display:block">Cierre del día en curso</span>
+                <button type="button" id="exportIcsBtn" class="link-toggle" style="padding:0;font-size:11px">Recordatorio .ICS en mi hora pico →</button>
+              </div>
+              <b id="habitCountdownVal">00:00:00</b>
+            </div>
+
+            <!-- Daily Honesty Check (Date-unlocked, Shame-free) -->
+            <div style="margin-bottom:18px">
+              <span class="eyebrow" style="display:block;margin-bottom:8px">Registro honesto de hoy</span>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+                <button type="button" class="chip" data-hh="fluyo" style="justify-content:center">Fluyó</button>
+                <button type="button" class="chip" data-hh="costo" style="justify-content:center">Costó, sostuve</button>
+                <button type="button" class="chip" data-hh="nopude" style="justify-content:center">Hoy no pude</button>
+              </div>
+              <p id="habitHonestyFeedback" style="font-size:12.5px;color:var(--muted);margin:8px 0 0"></p>
+            </div>
+
+            <!-- Serene Crimson Liquid-Glass SOS Pill -->
+            <button type="button" id="sosLaunchBtn" class="sos-pill">
+              <span>Tengo un impulso ahora · Acompañarme</span>
+              <span style="font-size:12px;opacity:0.9">Rescate 1 toque →</span>
+            </button>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11.5px;color:var(--muted)">
+              <a href="tel:8009112000" style="color:var(--crimson);text-decoration:none;font-weight:600">Línea de la Vida (crisis 24h): 800 911 2000</a>
+              <button type="button" id="resetHabitStreakBtn" class="link-toggle" style="font-size:11.5px">Reiniciar conteo</button>
+            </div>
+          </div>
+        </div>
       </section>
-    </section>
 
-    <!-- ======================================================================
-         VIEW 4: CLARIDAD (ESPEJO ORGÁNICO · N-of-1 REAL · BITÁCORA ESPECIALISTA)
-         ====================================================================== -->
-    <section id="v-claridad" class="view">
-      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px">
-        <div>
-          <p class="eyebrow">Espejo real · Sin datos inventados</p>
-          <h2 class="page-title" style="margin-bottom:0">Flujo y claridad</h2>
-        </div>
-        <div class="subtabs" style="margin-bottom:2px" id="claridadRangeTabs">
-          <button class="subtab" data-win="7">7d</button>
-          <button class="subtab on" data-win="14">14d</button>
-          <button class="subtab" data-win="30">30d</button>
-        </div>
-      </div>
+      <!-- ==================================================================
+           VISTA 2 · CALMA (Regulación: Costa · Constancia: 6 Soles)
+           ================================================================== -->
+      <section id="v-calma" hidden>
+        <nav class="tabs" aria-label="Secciones de Calma">
+          <button type="button" class="tab on" data-calma-sub="costa">Regulación</button>
+          <button type="button" class="tab" data-calma-sub="sol">Constancia</button>
+        </nav>
 
-      <!-- Module 1: Honest Real Evolution River + Chromatic Emotion Ribbon -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-          <strong style="font-size:14px;font-weight:500">Tu evolución real</strong>
-          <span id="coverageLbl" class="section-meta">0 / 14 días</span>
-        </div>
-        <svg id="evolutionSvg" class="chart-svg" viewBox="0 0 360 154" aria-label="Evolución orgánica"></svg>
-        <div id="emotionRibbon" class="mood-ribbon"></div>
-      </div>
-
-      <!-- Module 2: Circadian Rhythm + Empirical Insight -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:baseline">
-          <strong style="font-size:14px;font-weight:500">Ritmo y estabilidad</strong>
-          <span id="rhythmBadge" class="section-meta">—</span>
-        </div>
-        <div id="circadianBars" class="circadian-bars"></div>
-        <div id="kpi3Row" class="kpi3"></div>
-        <p id="empiricalInsightTxt" style="font-size:13px;color:var(--ink-soft);margin:12px 0 0;line-height:1.45"></p>
-      </div>
-
-      <!-- Module 3: Breath Relief Evidence (Pre -> Post) + 24h Impulse Arc -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-          <strong style="font-size:14px;font-weight:500">Cómo responde tu cuerpo</strong>
-          <span id="breathSummaryMeta" class="section-meta">0 sesiones</span>
-        </div>
-        <svg id="reliefSvg" class="chart-svg" viewBox="0 0 360 108"></svg>
-        <div id="impulse24hRow" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px"></div>
-      </div>
-
-      <!-- Module 4: Optional Biweekly WHO-5 + 1-Page Specialist Export -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <div>
-            <strong style="font-size:14px;font-weight:500;display:block">Bitácora para tu especialista</strong>
-            <span style="font-size:12px;color:var(--muted)">Resumen descriptivo de 1 página · Tú decides si lo compartes</span>
+        <!-- SUB-TAB 2A: REGULACIÓN (15-Layer Gouache Coast + Internal Liquid-Glass Dock) -->
+        <div id="sub-costa">
+          <div id="sosActiveBanner" style="padding:10px 0 12px;border-bottom:1px solid var(--rule);margin-bottom:12px" hidden>
+            <div class="eyebrow" style="color:var(--crimson)">Ancla personal en calma</div>
+            <p id="sosPersonalText" style="font-family:var(--serif);font-size:18px;margin:4px 0 0"></p>
           </div>
-          <button id="exportSpecialistBtn" class="pill-btn sm">Exportar</button>
-        </div>
-        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <div>
-            <span style="font-size:13px;color:var(--ink-soft);display:block">Pausa quincenal OMS (WHO-5)</span>
-            <span id="who5StatusLbl" style="font-size:11.5px;color:var(--muted)">Opcional · 30 segundos</span>
+
+          <div id="coastStage" class="art-stage">
+            <canvas id="oceanCanvas"></canvas>
+
+            <div class="stage-top-left">
+              <div id="coastTimerLbl" class="big-pct">Calma 4·6</div>
+              <div id="coastPeriodLbl" class="sub-lbl">Costa viva · 2 min</div>
+            </div>
+
+            <div class="stage-top-right">
+              <button type="button" id="coastModeBadge" class="glass-pill-badge" title="Cambiar entre Automático y Táctil">Automático</button>
+              <button type="button" id="coastFsBtn" class="glass-circle-btn" aria-label="Pantalla completa" title="Pantalla completa">
+                <svg class="w-ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              </button>
+            </div>
+
+            <!-- Internal Liquid-Glass Popover -->
+            <div id="coastGlassPopover" class="art-glass-popover" hidden></div>
+
+            <!-- Circular Liquid-Glass Dock INSIDE the Artwork -->
+            <div id="coastFsDock" class="art-glass-dock">
+              <button type="button" id="coastPlayBtn" class="glass-circle-btn" aria-label="Iniciar o pausar" title="Iniciar / Pausar">
+                <svg id="coastPlayIco" class="w-ico" viewBox="0 0 24 24"><polygon points="8 5 19 12 8 19 8 5" fill="currentColor"/></svg>
+              </button>
+              <button type="button" id="coastStopBtn" class="glass-circle-btn" aria-label="Terminar" title="Terminar sesión" hidden>
+                <svg class="w-ico" viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+              </button>
+              <button type="button" id="dockPatternBtn" class="glass-circle-btn" aria-label="Ritmos" title="Ritmo respiratorio">
+                <svg class="w-ico" viewBox="0 0 24 24"><path d="M3 12c2.5-3 5-3 7.5 0s5 3 7.5 0 2.5-1.5 3-1.5"/></svg>
+              </button>
+              <button type="button" id="dockSoundBtn" class="glass-circle-btn" aria-label="Sonido y Voz" title="Ambiente y Voz de estudio">
+                <svg class="w-ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+              </button>
+              <button type="button" id="dockDurBtn" class="glass-circle-btn" aria-label="Duración" title="Duración (1–30 min)">
+                <svg class="w-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 2"/></svg>
+              </button>
+              <button type="button" id="dockSyncBtn" class="glass-circle-btn" aria-label="Respirar juntos" title="Respirar juntos en sintonía">
+                <svg class="w-ico" viewBox="0 0 24 24"><circle cx="9.5" cy="12" r="5.5"/><circle cx="14.5" cy="12" r="5.5"/></svg>
+              </button>
+            </div>
           </div>
-          <button id="openWho5Btn" class="pill-btn soft sm">Responder</button>
+
+          <div class="sec no-rule" style="padding-top:4px">
+            <div class="sl-row">
+              <span class="eyebrow">Oleaje interior ahora</span>
+              <span id="seaTensionVal" style="font-family:var(--serif);font-size:17px">28% · Sereno</span>
+            </div>
+            <input id="seaTensionRange" type="range" min="0" max="100" value="28">
+            <p id="coastAdaptiveTip" style="font-size:12.5px;color:var(--muted);margin:6px 0 0"></p>
+          </div>
         </div>
-      </div>
-    </section>
+
+        <!-- SUB-TAB 2B: CONSTANCIA (The 6 Human Pictorial Suns + 90 Visible Daily Pieces) -->
+        <div id="sub-sol" hidden>
+          <div id="sunStage" class="art-stage">
+            <canvas id="sunCanvas"></canvas>
+
+            <div class="stage-top-left">
+              <div id="sunPctBig" class="big-pct">5.0%</div>
+              <div id="sunPieceSub" class="sub-lbl">Pieza 1 de 90 · Sol Rojo Plano</div>
+            </div>
+
+            <div class="stage-top-right">
+              <button type="button" id="sunCompareBtn" class="glass-pill-badge">Ayer ↔ Hoy</button>
+              <button type="button" id="sunFsBtn" class="glass-circle-btn" aria-label="Pantalla completa" title="Pantalla completa">
+                <svg class="w-ico" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              </button>
+            </div>
+
+            <div id="sunGlassDock" class="art-glass-dock">
+              <button type="button" id="sunTrailerBtn" class="glass-pill-badge">▶ Viaje 90 días</button>
+              <button type="button" id="sunGalleryToggleBtn" class="glass-pill-badge">6 Soles ▾</button>
+            </div>
+          </div>
+
+          <!-- 5 Clickable Daily Sun Pillars -->
+          <div class="sec">
+            <div class="hd" style="margin-bottom:6px">
+              <span class="hd-title">Pilares de hoy</span>
+              <span id="sunPillarsCount" class="hd-meta">0 / 5 cumplidos</span>
+            </div>
+            <p id="sunShieldStatus" style="font-size:12px;color:var(--gold);margin:0 0 6px" hidden></p>
+            <div id="sunPillarsGrid" class="sun-pillars-grid"></div>
+            <p style="font-size:12px;color:var(--muted);margin:10px 0 0">Cada pilar suma +0.21% a la pieza pictórica de hoy. Si un día no registras nada, tu Sol solo se templa −0.5% (jamás cae a cero).</p>
+          </div>
+
+          <!-- 6 Human Mediums Gallery -->
+          <div id="sunGalleryDrawer" class="sec" hidden>
+            <div class="hd">
+              <span class="hd-title">Los 6 Soles Pictóricos</span>
+              <span class="hd-meta">6 medios</span>
+            </div>
+            <div id="sunGalleryGrid" class="sun-gallery-grid"></div>
+          </div>
+
+          <!-- Developer Sun Scrubber (Visible when milena01 unlocked) -->
+          <div id="devSunBar" class="sec no-rule" hidden>
+            <div class="sl-row">
+              <span class="eyebrow">Modo Desarrollador · Inspección 90 días</span>
+              <div style="display:flex;gap:6px">
+                <button type="button" class="chip" data-dev-fuel="5">5%</button>
+                <button type="button" class="chip" data-dev-fuel="52.5">50%</button>
+                <button type="button" class="chip" data-dev-fuel="100">100%</button>
+              </div>
+            </div>
+            <input id="devFuelScrub" type="range" min="5" max="100" step="0.2" value="5">
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 3 · COMPAÑÍA (Notas · Escritos · Personas)
+           ================================================================== -->
+      <section id="v-compania" hidden>
+        <nav class="tabs" aria-label="Secciones de Compañía">
+          <button type="button" class="tab on" data-comp-sub="notas">Notas</button>
+          <button type="button" class="tab" data-comp-sub="escritos">Escritos</button>
+          <button type="button" class="tab" data-comp-sub="personas">Personas</button>
+        </nav>
+
+        <!-- SUB-TAB 3A: NOTAS (Stories + Curtain + iTunes Music + BeReal Blur + 2-Col Feed) -->
+        <div id="sub-notas">
+          <div id="storiesBar" class="stories-bar"></div>
+
+          <div id="notifBanner" style="padding:10px 0;border-bottom:1px solid var(--rule)" hidden></div>
+
+          <div class="curtain-shell">
+            <button type="button" id="feedCurtainPull" class="curtain-pull">Compartir nota o canción ▾</button>
+            <div id="feedCurtainDrawer" class="curtain-drawer" hidden>
+              <textarea id="echoInp" class="line-input" rows="2" maxlength="200" placeholder="Una nota honesta para tu círculo (sin ruido ni likes)…"></textarea>
+              <div style="margin-top:10px">
+                <input id="noteSongSearchInp" class="line-input" style="font-size:14px" type="text" placeholder="♪ Buscar canción (Apple Music / iTunes / Catálogo)…">
+                <div id="noteSongResults" style="display:grid;gap:6px;margin-top:6px"></div>
+                <div id="noteSongPicked" style="margin-top:6px;font-size:12.5px;color:var(--ok)" hidden></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap">
+                <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;cursor:pointer">
+                  <input type="checkbox" id="echoOpenSyncChk"> Abrir sintonía para respirar juntos
+                </label>
+                <button type="button" id="publishEchoBtn" class="btn sm">Publicar</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="berealBanner" style="padding:12px 0;border-bottom:1px solid var(--rule);font-size:12.5px;color:var(--muted)" hidden>
+            Cumple al menos <strong>1 pilar de cuidado hoy</strong> para despejar y leer las notas de tu círculo (reciprocidad honesta).
+          </div>
+
+          <div id="circleFeedList"></div>
+        </div>
+
+        <!-- SUB-TAB 3B: ESCRITOS (41 Lecturas + 2+2 Algorithm + Hoja en Blanco + Public Blog) -->
+        <div id="sub-escritos" hidden>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--rule);flex-wrap:wrap">
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="chip on" data-esc-mode="rec">Para ti hoy (4)</button>
+              <button type="button" class="chip" data-esc-mode="all">Biblioteca (41)</button>
+              <button type="button" class="chip" data-esc-mode="journal">Mis escritos</button>
+            </div>
+            <button type="button" id="openBlankSheetBtn" class="btn sm">Hoja en blanco</button>
+          </div>
+
+          <div id="lecturaTopicRow" style="display:flex;gap:6px;overflow-x:auto;padding:10px 0;scrollbar-width:none" hidden></div>
+          <div id="rotateRecBtnWrap" style="display:flex;justify-content:space-between;align-items:center;padding-top:8px">
+            <span class="eyebrow">Curaduría 2 de calma + 2 de impulso</span>
+            <button type="button" id="rotateLecturasBtn" class="link-toggle">Actualizar selección ↻</button>
+          </div>
+          <div id="escritosList"></div>
+        </div>
+
+        <!-- SUB-TAB 3C: PERSONAS (Circle Directory + Live Diptych Access) -->
+        <div id="sub-personas" hidden>
+          <div class="hd">
+            <span class="hd-title">Tu círculo cercano</span>
+            <button type="button" id="openDirectoryBtn" class="btn soft sm">+ Vincular aliado</button>
+          </div>
+          <div id="personasList"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           VISTA 4 · CLARIDAD (Visual, Organic, Honest N-of-1 Mirror + Clinical)
+           ================================================================== -->
+      <section id="v-claridad" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--rule)">
+          <span class="hd-title">Espejo de claridad</span>
+          <div id="claridadWinRow" style="display:flex;gap:5px">
+            <button type="button" class="chip" data-cwin="7">7d</button>
+            <button type="button" class="chip on" data-cwin="14">14d</button>
+            <button type="button" class="chip" data-cwin="30">30d</button>
+          </div>
+        </div>
+
+        <!-- Honest Narrative Synthesis -->
+        <div class="sec">
+          <p id="clarityNarrative" style="font-family:var(--serif);font-size:19.5px;line-height:1.45;margin:0 0 12px"></p>
+          <div class="clarity-kpis">
+            <div><b id="kpiCalm">—</b><span>Serenidad</span></div>
+            <div><b id="kpiSleep">—</b><span>Sueño SQS</span></div>
+            <div><b id="kpiRhythm">—</b><span>Ritmo</span></div>
+            <div><b id="kpiRelief">—</b><span>Alivio resp.</span></div>
+          </div>
+        </div>
+
+        <!-- Organic Bezier River + Chromatic Emotion Ribbon -->
+        <div class="sec">
+          <div class="hd">
+            <span class="hd-title">Flujo de serenidad y descanso</span>
+            <span class="hd-meta">Solo días reales</span>
+          </div>
+          <svg id="clarityRiverSvg" viewBox="0 0 540 185" style="width:100%;height:auto;display:block"></svg>
+          <div id="clarityEmotionRibbon" style="display:flex;gap:3px;height:8px;border-radius:999px;overflow:hidden;margin-top:8px"></div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px">
+            <span>― Serenidad (tinta)</span>
+            <span>- - Sueño SQS (oro)</span>
+            <span>● Sangrado / Entreno</span>
+          </div>
+        </div>
+
+        <!-- 1-Tap Cross-Counterattack Plan & Protector vs Drain -->
+        <div class="sec">
+          <div class="hd">
+            <span class="hd-title">Plan de equilibrio hoy</span>
+            <span class="hd-meta">Acción en 1 toque</span>
+          </div>
+          <div id="clarityCounterList"></div>
+          <div id="clarityBalanceRow" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;font-size:12.5px"></div>
+        </div>
+
+        <!-- Pre->Post Breathing Relief & 24h Impulse Window -->
+        <div class="sec">
+          <div class="hd">
+            <span class="hd-title">Regulación y horarios de impulso</span>
+            <span id="clarityBreathMeta" class="hd-meta">0 sesiones</span>
+          </div>
+          <div id="clarityImpulseBins" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;padding:6px 0"></div>
+        </div>
+
+        <!-- Multidisciplinary Clinical Dossier & OMS WHO-5 -->
+        <div class="sec no-rule">
+          <div class="hd">
+            <span class="hd-title">Puente con tus especialistas</span>
+            <button type="button" id="openWho5Btn" class="link-toggle">Escala OMS WHO-5 →</button>
+          </div>
+          <p style="font-size:12.5px;color:var(--muted);margin:0 0 12px">Comparte un resumen limpio y científicamente honesto con tu psicólogo, psiquiatra, nutriólogo o médico.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button type="button" id="copyClinicalSummaryBtn" class="btn soft sm">Copiar síntesis para consulta</button>
+            <button type="button" id="printSpecialistReportBtn" class="btn sm">Bitácora clínica 1 pág. (PDF)</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input id="therapistCodeInp" class="line-input" style="font-size:14px" type="text" placeholder="Código opcional de especialista SEP (ej. GARCIATERAPEUTA)">
+            <button type="button" id="saveTherapistCodeBtn" class="btn ghost sm">Vincular</button>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
-  <!-- FLOATING CHARCOAL PILL DOCK + CENTRAL ROSE '+' -->
-  <nav class="dock-wrap" aria-label="Navegación principal">
-    <div class="dock">
-      <button class="dock-btn on" data-nav="v-today" aria-label="Hoy">
-        <svg viewBox="0 0 24 24"><path d="M12 20.4S4 15.2 4 9.3A4.6 4.6 0 0 1 12 6.2a4.6 4.6 0 0 1 8 3.1c0 5.9-8 11.1-8 11.1z"/></svg>
+  <!-- ====================================================================
+       TRANSLUCENT BOTTOM NAV (#bnav) WITH 4 AUTHORIAL SVGS & LABELS
+       ==================================================================== -->
+  <div class="bnav-wrap">
+    <nav id="bnav" aria-label="Navegación principal">
+      <button type="button" class="bnav-btn on" data-view="v-cuidado">
+        <svg viewBox="0 0 24 24"><path d="M12 20v-9"/><path d="M12 14c-3.8 0-6.5-2.6-6.5-6.5 3.8 0 6.5 2.6 6.5 6.5zm0-2c3.8 0 6.5-2.6 6.5-6.5-3.8 0-6.5 2.6-6.5 6.5z"/><line x1="8" y1="20" x2="16" y2="20"/></svg>
+        <span>Cuidado</span>
       </button>
-      <button class="dock-btn" data-nav="v-calma" aria-label="Calma">
-        <svg viewBox="0 0 24 24"><path d="M3 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+      <button type="button" class="bnav-btn" data-view="v-calma">
+        <svg viewBox="0 0 24 24"><path d="M5 14a7 7 0 0 1 14 0"/><line x1="3" y1="14" x2="21" y2="14"/><path d="M4 18c2.8-1.6 5.4-1.6 8 0s5.2 1.6 8 0"/></svg>
+        <span>Calma</span>
       </button>
-      <button id="plusFabBtn" class="dock-plus" aria-label="Registro rápido">+</button>
-      <button class="dock-btn" data-nav="v-compania" aria-label="Compañía">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="4.5"/><circle cx="15" cy="12" r="4.5"/></svg>
+      <button type="button" class="bnav-btn" data-view="v-compania">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.5 16.5a6.4 6.4 0 0 1 0-9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 19.5a10.6 10.6 0 0 1 0-15M19.5 4.5a10.6 10.6 0 0 1 0 15"/></svg>
+        <span>Compañía</span>
       </button>
-      <button class="dock-btn" data-nav="v-claridad" aria-label="Claridad">
-        <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="14" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="11" y2="17"/></svg>
+      <button type="button" class="bnav-btn" data-view="v-claridad">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="15.8 8.2 13.4 13.4 8.2 15.8 10.6 10.6 15.8 8.2"/></svg>
+        <span>Claridad</span>
       </button>
-    </div>
-  </nav>
+    </nav>
+  </div>
 
-  <!-- ========================================================================
-       QUICK ACTION SHEET ('+' CENTRAL ROSE BUTTON — 1-TAP RESCUE!)
-       ======================================================================== -->
-  <div id="qaBackdrop" class="backdrop">
-    <div class="sheet">
-      <p class="eyebrow">Registro rápido</p>
-      <div class="sheet-head">
-        <h3>¿Qué necesitas ahora?</h3>
-        <button class="icon-btn" data-close="qaBackdrop">✕</button>
+  <!-- ====================================================================
+       FULL-SCREEN HOJA EN BLANCO (Ancient Letter Date + Auto-Draft + Errata)
+       ==================================================================== -->
+  <div id="blankSheetModal" class="full-sheet" hidden>
+    <div class="full-sheet-inner">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <button type="button" id="closeBlankSheetBtn" class="btn ghost sm">← Guardar y cerrar</button>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" id="blankVisBtn" class="chip">Solo para mí</button>
+          <button type="button" id="publishBlankBtn" class="btn sm">Publicar</button>
+        </div>
       </div>
-      <button id="qaImpulseBtn" class="qa-option" style="background:#F2DCC6">
-        <div>
-          <strong>Tengo un impulso · Pausa de freno</strong>
-          <span>Sostener la calma antes de reaccionar (4·2·8)</span>
-        </div>
-        <div class="qa-arrow">→</div>
-      </button>
-      <button id="qaOceanBtn" class="qa-option" style="background:#DAE5EC">
-        <div>
-          <strong>Respirar con el mar · 2 min</strong>
-          <span>Volver al cuerpo con sonido de oleaje</span>
-        </div>
-        <div class="qa-arrow">→</div>
-      </button>
-      <div class="soft-card" style="margin-top:4px">
-        <p class="eyebrow" style="margin-bottom:8px">Escrito breve para ti</p>
-        <div style="display:flex;gap:8px">
-          <input id="qaQuickInput" class="field-input" placeholder="Hoy me siento...">
-          <button id="qaQuickSaveBtn" class="pill-btn sm">Guardar</button>
-        </div>
+      <span id="blankAncientDate" class="ancient-date">29 · 11 · ’26</span>
+      <input id="blankTitleInp" class="blank-title" type="text" maxlength="90" placeholder="Título de tu escrito…">
+      <textarea id="blankBodyInp" class="blank-body" placeholder="Escribe sin prisa… Una vez publicado, el texto permanece fiel a este momento."></textarea>
+      <div id="blankErrataBox" style="padding-top:12px;border-top:1px solid var(--rule)" hidden>
+        <span class="eyebrow">Nota posterior / Fe de erratas (sin borrar lo que sentiste)</span>
+        <input id="blankErrataInp" class="line-input" type="text" placeholder="Añadir nota de corrección fechada…">
+        <button type="button" id="saveErrataBtn" class="btn soft sm" style="margin-top:8px">Guardar nota al pie</button>
       </div>
     </div>
   </div>
 
-  <!-- POST-BREATH RELIEF & OPTIONAL TRIGGER CAPTURE (AFTER CALMING DOWN!) -->
-  <div id="postBreathBackdrop" class="backdrop">
-    <div class="sheet">
-      <p class="eyebrow">Cierre de respiración</p>
-      <div class="sheet-head">
-        <h3>¿Cómo quedó tu pecho?</h3>
-        <button class="icon-btn" data-close="postBreathBackdrop">✕</button>
+  <!-- ====================================================================
+       FULL-SCREEN LECTURA READER + AUDIO + 4-COLOR LIQUID-GLASS HIGHLIGHTER
+       ==================================================================== -->
+  <div id="lecturaReader" class="full-sheet" hidden>
+    <div class="full-sheet-inner">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule);margin-bottom:16px">
+        <button type="button" id="readerBackBtn" class="btn ghost sm">← Volver</button>
+        <button type="button" id="readerShareCircleBtn" class="btn soft sm">Compartir en Notas</button>
       </div>
-      <p style="font-size:13.5px;color:var(--muted);margin:0 0 12px">Tu pilar <strong>Calma</strong> ya iluminó tu Sol de hoy. Si quieres, guarda el alivio para verlo en Claridad.</p>
-      <div class="sleep-row">
-        <span style="font-size:13px">Tensión ahora (0 calma · 10 alta)</span>
-        <strong id="postTensionVal" class="serif" style="font-size:22px">2</strong>
-      </div>
-      <input id="postTensionRange" class="clean-range" type="range" min="0" max="10" value="2">
-      <div id="postTriggerOpt" style="margin-top:14px">
-        <div style="font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:6px">Si venías de un impulso, ¿qué lo detonó? (opcional)</div>
-        <div id="postCtxChips" class="chip-scroll">
-          <button class="chip" data-ctx="">Ninguno</button>
-          <button class="chip" data-ctx="Estrés">Estrés</button>
-          <button class="chip" data-ctx="Soledad">Soledad</button>
-          <button class="chip" data-ctx="Cansancio">Cansancio</button>
-          <button class="chip" data-ctx="Pantalla">Pantalla</button>
-          <button class="chip" data-ctx="Vínculo">Vínculo</button>
+      <div id="readerMeta" class="eyebrow"></div>
+      <h1 id="readerTitle" style="font-family:var(--serif);font-size:32px;font-weight:400;line-height:1.15;margin:6px 0 14px"></h1>
+
+      <div id="readerAudioBar" style="display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--rule);border-radius:999px;margin-bottom:20px" hidden>
+        <button type="button" id="readerPlayBtn" class="btn sm">▶ Escuchar</button>
+        <div id="readerAudioTrack" style="flex:1;height:4px;background:var(--wash);border-radius:999px;overflow:hidden;cursor:pointer">
+          <div id="readerAudioFill" style="height:100%;width:0%;background:var(--ink)"></div>
         </div>
-      </div>
-      <button id="savePostBreathBtn" class="pill-btn full" style="margin-top:16px">Guardar en mi bitácora</button>
-    </div>
-  </div>
-
-  <!-- HABIT PICKER MODAL -->
-  <div id="habitBackdrop" class="backdrop">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>Elige tu hábito</h3>
-        <button class="icon-btn" data-close="habitBackdrop">✕</button>
-      </div>
-      <div id="habitPickerList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>
-      <div class="soft-card">
-        <p class="eyebrow">O crea uno propio</p>
-        <div style="display:flex;gap:8px">
-          <input id="customHabitInp" class="field-input" placeholder="Ej. Meditar 5 min al despertar">
-          <button id="addCustomHabitBtn" class="pill-btn sm">Crear</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- WHO-5 BIWEEKLY OPTIONAL CHECK-IN MODAL -->
-  <div id="who5Backdrop" class="backdrop">
-    <div class="sheet">
-      <p class="eyebrow">Índice OMS · Últimas 2 semanas</p>
-      <div class="sheet-head">
-        <h3>Pausa quincenal</h3>
-        <button class="icon-btn" data-close="who5Backdrop">✕</button>
-      </div>
-      <div id="who5Questions" style="display:flex;flex-direction:column;gap:14px"></div>
-      <button id="saveWho5Btn" class="pill-btn full" style="margin-top:18px">Guardar registro (descriptivo)</button>
-    </div>
-  </div>
-
-  <!-- SETTINGS / PROFILE / DEV MODE MODAL -->
-  <div id="settingsBackdrop" class="backdrop">
-    <div class="sheet">
-      <div class="sheet-head">
-        <h3>Ajustes y privacidad</h3>
-        <button class="icon-btn" data-close="settingsBackdrop">✕</button>
-      </div>
-
-      <div class="soft-card" style="margin-bottom:12px">
-        <p class="eyebrow">Tu nombre (opcional, solo en tu dispositivo)</p>
-        <input id="setNameInp" class="field-input" placeholder="Cómo prefieres leerte en tu bitácora">
-      </div>
-
-      <div class="soft-card" style="margin-bottom:12px">
-        <p class="eyebrow">Atmósfera</p>
-        <div id="themeChips" style="display:flex;gap:6px;flex-wrap:wrap">
-          <button class="chip" data-th="lino">Papel Lino</button>
-          <button class="chip" data-th="pulcritud">Blanco Pulcritud</button>
-          <button class="chip" data-th="nocturno">Nocturno</button>
-        </div>
-      </div>
-
-      <div class="soft-card" style="margin-bottom:12px">
-        <p class="eyebrow">Modo biológico y módulos opcionales</p>
-        <div id="bioModeChips" style="display:flex;gap:6px;margin-bottom:10px">
-          <button class="chip" data-bm="female">Mujer</button>
-          <button class="chip" data-bm="male">Hombre</button>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button id="modCycleBtn" class="chip">Seguimiento de ciclo</button>
-          <button id="modTrainBtn" class="chip">Entreno de fuerza</button>
-        </div>
-      </div>
-
-      <div class="soft-card" style="margin-bottom:12px">
-        <p class="eyebrow">Modo Desarrollador & Audio Studio</p>
-        <div id="devLockedBox" style="display:flex;gap:8px">
-          <input id="devPassInp" class="field-input" type="password" placeholder="Contraseña">
-          <button id="devUnlockBtn" class="pill-btn sm">Activar</button>
-        </div>
-        <div id="devUnlockedBox" style="display:none">
-          <p style="font-size:12.5px;color:var(--sage-deep);margin:0 0 10px">✓ Modo Sebas activo: voces personales (dev_*) y control de días en Sol habilitados.</p>
-          <a href="./studio.html" class="pill-btn full" style="text-decoration:none">Abrir Wavy Audio Studio (DAW) →</a>
-        </div>
-      </div>
-
-      <div class="soft-card">
-        <p class="eyebrow">Respaldo y datos locales (LFPDPPP)</p>
-        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">Todo vive únicamente en tu teléfono. Wavy es una herramienta de bienestar general y no realiza diagnósticos médicos.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="backupExportBtn" class="pill-btn soft sm">Exportar JSON</button>
-          <label class="pill-btn soft sm" style="cursor:pointer">Importar JSON<input id="backupImportInp" type="file" accept=".json" hidden></label>
-          <button id="resetAllBtn" class="pill-btn soft sm" style="color:var(--rose-deep)">Borrar datos</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GUIDE MODAL -->
-  <div id="guideBackdrop" class="backdrop">
-    <div class="sheet">
-      <p class="eyebrow">Esencia de Wavy</p>
-      <div class="sheet-head">
-        <h3>Cómo habitar Wavy</h3>
-        <button class="icon-btn" data-close="guideBackdrop">✕</button>
-      </div>
-      <p style="font-size:14px;color:var(--ink-soft);margin:0 0 10px"><strong>Hoy</strong> es un ritual de 15 segundos: toca tus emociones en acuarela, marca tus rituales suaves y desliza tu descanso.</p>
-      <p style="font-size:14px;color:var(--ink-soft);margin:0 0 10px"><strong>Regulación (El Mar)</strong> regula tu sistema nervioso en el presente. <strong>Constancia (El Sol)</strong> refleja quién te vuelves día a día en 90 días — nunca cae a cero.</p>
-      <p style="font-size:14px;color:var(--ink-soft);margin:0 0 10px"><strong>Claridad</strong> muestra únicamente tus datos reales (sin fórmulas inventadas) y te permite exportar una bitácora descriptiva para tu especialista.</p>
-      <p style="font-size:13px;color:var(--muted);margin:0">El botón central <strong>+</strong> está siempre a un toque para frenar un impulso antes de reaccionar.</p>
-    </div>
-  </div>
-
-  <!-- FULL-SCREEN EDITORIAL LECTURA READER (WITH LOCK-SCREEN AUDIO) -->
-  <div id="lecturaReader" class="reader" aria-hidden="true">
-    <div class="reader-top">
-      <button id="readerBackBtn" class="pill-btn soft sm">← Volver</button>
-      <span id="readerMetaTop" class="section-meta">Lectura</span>
-    </div>
-    <div class="reader-scroll">
-      <p id="readerAuthor" class="eyebrow"></p>
-      <h1 id="readerTitle"></h1>
-      <div id="readerAudioBar" class="audio-bar" style="display:none">
-        <button id="readerPlayBtn" class="pill-btn sm">▶ Escuchar</button>
-        <div id="readerAudioTrack" class="audio-track"><div id="readerAudioFill" class="audio-fill"></div></div>
         <span id="readerAudioTime" style="font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums">0:00</span>
       </div>
-      <div id="readerBody"></div>
+
+      <p style="font-size:11.5px;color:var(--muted);margin:0 0 14px">Selecciona cualquier frase para subrayarla en 4 tonos.</p>
+      <div id="readerBody" class="reader-body"></div>
+    </div>
+
+    <div id="lecturaHlMenu" class="hl-floating-menu" hidden>
+      <button type="button" class="hl-dot" data-hl="#F2D59B" style="background:#F2D59B" title="Arena"></button>
+      <button type="button" class="hl-dot" data-hl="#BFD3E6" style="background:#BFD3E6" title="Bruma"></button>
+      <button type="button" class="hl-dot" data-hl="#F6C7A3" style="background:#F6C7A3" title="Mamey"></button>
+      <button type="button" class="hl-dot" data-hl="#F5CAD6" style="background:#F5CAD6" title="Rosa"></button>
+      <button type="button" id="clearHlBtn" class="mast-btn" style="font-size:11px;color:#111">Limpiar</button>
     </div>
   </div>
 
-  <script type="module" src="./js/app.js?v=38"></script>
+  <!-- ====================================================================
+       YO · IDENTIDAD, PAISAJE SONORO & 3D TILT PRESENCE SEALS (12 PALETTES)
+       ==================================================================== -->
+  <div id="pubConfigSheet" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Mi identidad y Sello 3D</span>
+        <button type="button" data-close="pubConfigSheet" class="btn ghost sm">Listo</button>
+      </div>
+
+      <div class="sec">
+        <div style="display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center">
+          <div id="myAvatarPreview" class="wavy-av" style="width:62px;height:62px"></div>
+          <div style="display:grid;gap:8px">
+            <input id="meNameInp" class="line-input" type="text" maxlength="28" placeholder="Tu nombre">
+            <input id="meHandleInp" class="line-input" style="font-size:14px" type="text" maxlength="22" placeholder="@usuario">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin:12px 0 8px;flex-wrap:wrap">
+          <label class="btn soft sm" style="cursor:pointer">
+            Subir foto
+            <input id="avatarFileInp" type="file" accept="image/*" hidden>
+          </label>
+          <button type="button" id="clearCustomAvatarBtn" class="link-toggle">Usar grabado editorial</button>
+          <button type="button" id="openMyPublicBlogBtn" class="link-toggle" style="margin-left:auto;color:var(--crimson)">Ver mi blog público →</button>
+        </div>
+        <div id="avatarSvgGrid" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:8px"></div>
+      </div>
+
+      <!-- Mi Paisaje Sonoro (10 Emotional Questions + Song Search) -->
+      <div class="sec">
+        <div class="hd">
+          <span class="hd-title">Mi paisaje sonoro</span>
+          <span class="hd-meta">Apple Music / Spotify</span>
+        </div>
+        <select id="scQuestionSelect" class="line-input" style="font-size:14px;margin-bottom:10px"></select>
+        <input id="profSongSearchInp" class="line-input" style="font-size:14px" type="text" placeholder="♪ Buscar canción o artista…">
+        <div id="profSongResults" style="display:grid;gap:6px;margin-top:8px"></div>
+        <div id="mySoundCapsuleBox" style="margin-top:8px"></div>
+      </div>
+
+      <!-- 3D Gyro / Pointer Tilt Presence Seal -->
+      <div class="sec no-rule">
+        <div class="hd">
+          <span class="hd-title">Tu Sello 3D</span>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="chip on" data-seal-fmt="exlibris">I · Ex-Libris</button>
+            <button type="button" class="chip" data-seal-fmt="lyrics">II · Story Lyrics</button>
+          </div>
+        </div>
+        <input id="meBioInp" class="line-input" style="font-size:15px;margin-bottom:12px" type="text" maxlength="90" placeholder="Tu frase personal (máx. 90 caracteres)…">
+
+        <div id="tiltStage" class="tilt-stage">
+          <div id="sealCard3D" class="seal-card-3d exlibris">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.75">
+              <span>Wavy</span>
+              <span id="sealEditionLbl">Edición Personal</span>
+            </div>
+            <div style="text-align:center;margin:12px 0">
+              <canvas id="sealMiniSunCanvas" width="140" height="140" style="width:92px;height:92px;border-radius:50%;margin:0 auto;display:block"></canvas>
+              <p id="sealQuotePreview" style="font-family:var(--serif);font-style:italic;font-size:19px;margin:12px 0 6px"></p>
+              <div id="sealAuthorPreview" style="font-size:12px;font-weight:600"></div>
+            </div>
+            <div id="sealStatsPreview" style="border-top:1px solid currentColor;padding-top:8px;font-size:11px;opacity:0.8;display:flex;justify-content:space-between"></div>
+          </div>
+        </div>
+
+        <div id="sealPaletteSwatches" class="palette-swatches"></div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+          <button type="button" id="exportSeal916Btn" class="btn sm">Exportar Stories (9:16)</button>
+          <button type="button" id="exportSeal45Btn" class="btn soft sm">Exportar Post (4:5)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       EXTERNAL ALLY PROFILE WITH LIVE MINI-SEA + MINI-SUN DIPTYCH
+       ==================================================================== -->
+  <div id="extProfileModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span id="extNameTitle" class="hd-title">Aliado</span>
+        <button type="button" data-close="extProfileModal" class="btn ghost sm">Cerrar</button>
+      </div>
+      <p id="extEchoText" style="font-family:var(--serif);font-size:20px;margin:12px 0 6px"></p>
+      <div id="extSongBox"></div>
+
+      <div class="ext-diptych">
+        <div class="ext-pane">
+          <canvas id="extSeaCanvas"></canvas>
+          <span id="extSeaLbl" class="ext-pane-lbl">Marea 18%</span>
+        </div>
+        <div class="ext-pane">
+          <canvas id="extSunCanvas"></canvas>
+          <span id="extSunLbl" class="ext-pane-lbl">Sol 74%</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <button type="button" id="extShieldSunBtn" class="btn sm">Sostener su Sol hoy</button>
+        <button type="button" id="extClearSkyBtn" class="btn soft sm">Despejar su cielo</button>
+        <button type="button" id="extCoBreathBtn" class="btn ghost sm">Respirar juntos</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       DIRECTORY, CO-BREATHING P2P, POST-BREATH, GEMS, SPIRIT, WHO-5, PAYWALL & SETTINGS
+       ==================================================================== -->
+  <div id="directoryModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Vincular con tu círculo</span>
+        <button type="button" data-close="directoryModal" class="btn ghost sm">Cerrar</button>
+      </div>
+      <div class="sec">
+        <span class="eyebrow">Agregar por nombre y @usuario</span>
+        <div style="display:grid;gap:8px;margin-top:8px">
+          <input id="dirAllyNameInp" class="line-input" type="text" placeholder="Nombre (ej. Sofía)">
+          <input id="dirAllyHandleInp" class="line-input" style="font-size:14px" type="text" placeholder="@usuario">
+          <button type="button" id="dirAddAllyBtn" class="btn sm">Vincular al círculo</button>
+        </div>
+      </div>
+      <div class="sec no-rule">
+        <span class="eyebrow">Invitación directa con enlace de Pacto</span>
+        <p style="font-size:13px;color:var(--muted)">Comparte tu enlace para que al abrirlo queden vinculados en calma:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="shareWhatsappPactBtn" class="btn soft sm">Enviar por WhatsApp</button>
+          <button type="button" id="copyPactLinkBtn" class="btn ghost sm">Copiar enlace</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CO-BREATHING P2P MODAL (Ethical Pact + Live Sync + Vigil Offering) -->
+  <div id="coBreathModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Respirar en sintonía</span>
+        <button type="button" data-close="coBreathModal" class="btn ghost sm">Cerrar</button>
+      </div>
+      <div style="padding:14px 0;border-bottom:1px solid var(--rule)">
+        <div class="eyebrow" style="color:var(--gold)">Pacto ético de presencia</div>
+        <p style="font-family:var(--serif);font-size:18.5px;margin:6px 0">Acompañar sin invadir: pon tu teléfono en silencio. Cuando ambos mantienen presionado al inhalar, la pantalla se difumina y brotan luciérnagas doradas en Costa.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0">
+        <div style="border:1px solid var(--rule);border-radius:14px;padding:12px">
+          <span class="eyebrow">Tu presencia</span>
+          <div id="mySyncStatus" style="font-family:var(--serif);font-size:18px;margin-top:4px">Listo</div>
+        </div>
+        <div style="border:1px solid var(--rule);border-radius:14px;padding:12px">
+          <span class="eyebrow">Tu aliado</span>
+          <div id="peerSyncStatus" style="font-family:var(--serif);font-size:18px;margin-top:4px">Esperando dedo…</div>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:16px;cursor:pointer">
+        <input type="checkbox" id="simPartnerChk"> Simular aliado en sintonía (probar con una mano)
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="startCoBreathNowBtn" class="btn sm">Ir al mar juntos</button>
+        <button type="button" id="sendVigilGiftBtn" class="btn soft sm">Ofrendar Vela de Vigilia (24h escudo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST-BREATH RELIEF & TRIGGER CONTEXT CAPTURE -->
+  <div id="postBreathModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd"><span class="hd-title">¿Cómo quedó tu cuerpo?</span></div>
+      <p style="font-size:13px;color:var(--muted)">Registrar cómo te sientes ahora permite a Claridad medir qué ritmo respiratorio te ayuda más en la vida real.</p>
+      <div class="sl-row" style="margin-top:14px">
+        <span class="eyebrow">Tensión actual (0 = paz total · 10 = muy alta)</span>
+        <b id="postTensionVal" style="font-family:var(--serif);font-size:20px">3</b>
+      </div>
+      <input id="postTensionRange" type="range" min="0" max="10" value="3">
+      <div style="margin:14px 0">
+        <span class="eyebrow" style="display:block;margin-bottom:8px">Origen principal del momento (opcional)</span>
+        <div id="postOriginChips" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="chip" data-orig="Trabajo / Estudio">Trabajo / Estudio</button>
+          <button type="button" class="chip" data-orig="Vínculo / Pareja">Vínculo / Pareja</button>
+          <button type="button" class="chip" data-orig="Cansancio / Desvelo">Cansancio / Desvelo</button>
+          <button type="button" class="chip" data-orig="Pantallas / Soledad">Pantallas / Soledad</button>
+        </div>
+      </div>
+      <button type="button" id="savePostBreathBtn" class="btn" style="width:100%">Guardar en mi claridad</button>
+    </div>
+  </div>
+
+  <!-- 30 VECTOR CRYSTAL GEMS TRAY -->
+  <div id="gemTrayModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Gemas talladas para tu mapa</span>
+        <button type="button" data-close="gemTrayModal" class="btn ghost sm">Listo</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted)">Toca una gema para colocarla y arrástrala libremente con el dedo sobre tu aura.</p>
+      <div id="gemCatalogGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- 7 SPIRITUAL & PHILOSOPHICAL TRADITIONS MODAL -->
+  <div id="spiritModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Fuentes de reflexión diaria</span>
+        <button type="button" data-close="spiritModal" class="btn ghost sm">Listo</button>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">Elige las corrientes que resuenan contigo para las citas deslizables de Hábito:</p>
+      <div id="spiritLinesGrid" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- OMS WHO-5 WELL-BEING MODAL -->
+  <div id="who5Modal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Bienestar OMS (WHO-5)</span>
+        <button type="button" data-close="who5Modal" class="btn ghost sm">Cerrar</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted)">En las últimas 2 semanas, ¿con qué frecuencia te has sentido así?</p>
+      <div id="who5FormList" style="display:grid;gap:14px;margin:14px 0"></div>
+      <button type="button" id="saveWho5Btn" class="btn" style="width:100%">Guardar evaluación quincenal</button>
+    </div>
+  </div>
+
+  <!-- CONTEXTUAL HELP GUIDE MODAL -->
+  <div id="helpModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span id="helpModalTitle" class="hd-title">Guía de esta vista</span>
+        <button type="button" data-close="helpModal" class="btn ghost sm">Entendido</button>
+      </div>
+      <div id="helpModalBody" style="display:grid;gap:12px;margin-top:14px"></div>
+    </div>
+  </div>
+
+  <!-- ETHICAL WAVY PRO PAYWALL (MXN) -->
+  <div id="paywallModal" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Wavy Colección & Pacto</span>
+        <button type="button" data-close="paywallModal" class="btn ghost sm">Cerrar</button>
+      </div>
+      <p style="font-family:var(--serif);font-size:19px;margin:12px 0">El cuidado diario, las 19 emociones, tus hábitos y el rescate SOS son siempre gratuitos. Wavy Pro desbloquea los 6 Soles de colección, las 12 paletas Fundador y el Plan Pacto compartido.</p>
+      <div style="display:grid;gap:10px;margin:16px 0">
+        <div style="border:1.5px solid var(--gold);border-radius:16px;padding:14px">
+          <div style="display:flex;justify-content:space-between"><strong>Plan Anual</strong><span>$749 MXN / año</span></div>
+          <small style="color:var(--muted)">Equivale a $62/mes · Ahorra 37%</small>
+        </div>
+        <div style="border:1px solid var(--rule-strong);border-radius:16px;padding:14px">
+          <div style="display:flex;justify-content:space-between"><strong>Plan Pacto (2 cuentas)</strong><span>$149 MXN / mes</span></div>
+          <small style="color:var(--muted)">Para pareja o mejor amigo · Soles y sintonía compartida</small>
+        </div>
+        <div style="border:1px solid var(--rule);border-radius:16px;padding:14px">
+          <div style="display:flex;justify-content:space-between"><strong>Plan Mensual</strong><span>$99 MXN / mes</span></div>
+        </div>
+      </div>
+      <button type="button" id="startFreeTrialBtn" class="btn" style="width:100%">Iniciar 7 días de prueba sin costo</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS, ATMOSPHERE, PRIVACY ARCO, SEP SPECIALISTS & AUDIO STUDIO -->
+  <div id="settingsSheet" class="modal-sheet" hidden>
+    <div class="modal-inner">
+      <div class="hd" style="padding-bottom:10px;border-bottom:1px solid var(--rule)">
+        <span class="hd-title">Ajustes y Privacidad</span>
+        <button type="button" data-close="settingsSheet" class="btn ghost sm">Listo</button>
+      </div>
+
+      <div class="sec">
+        <span class="eyebrow" style="display:block;margin-bottom:8px">Atmósfera de papel</span>
+        <div id="themePickRow" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="chip on" data-theme-pick="pulcritud">Blanco Pulcritud</button>
+          <button type="button" class="chip" data-theme-pick="editorial">Papel Editorial</button>
+          <button type="button" class="chip" data-theme-pick="nocturno">Nocturno</button>
+          <button type="button" class="chip" data-theme-pick="auto">Sistema</button>
+        </div>
+        <span class="eyebrow" style="display:block;margin:14px 0 8px">Acabado de superficie</span>
+        <div id="finishPickRow" style="display:flex;gap:6px">
+          <button type="button" class="chip on" data-finish-pick="chromatic">Cromático sutil</button>
+          <button type="button" class="chip" data-finish-pick="minimal">Minimalista (tinta pura)</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <span class="eyebrow" style="display:block;margin-bottom:8px">Módulo biológico en Cuidado</span>
+        <div id="bioModePickRow" style="display:flex;gap:8px">
+          <button type="button" class="chip" data-bm="female">Mujer · Ciclo menstrual</button>
+          <button type="button" class="chip" data-bm="male">Hombre · Fuerza somática</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <span class="eyebrow" style="display:block;margin-bottom:8px">Herramientas y Bienvenida</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="./studio.html" class="btn soft sm" style="text-decoration:none">Abrir Estudio de Voces (DAW)</a>
+          <button type="button" id="replaySplashBtn" class="btn ghost sm">Repetir bienvenida</button>
+          <button type="button" id="openPaywallBtn" class="btn ghost sm">Wavy Colección / Pro</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <span class="eyebrow" style="display:block;margin-bottom:8px">Respaldo local y Derechos ARCO (LFPDPPP)</span>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">Tus datos viven en tu navegador. Puedes exportarlos en JSON o ejercer cancelación total en cualquier momento.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="exportJsonBtn" class="btn soft sm">Exportar respaldo JSON</button>
+          <label class="btn ghost sm" style="cursor:pointer">Importar JSON<input id="importJsonInp" type="file" accept="application/json" hidden></label>
+          <button type="button" id="wipeAllDataBtn" class="btn ghost sm" style="color:var(--crimson)">Borrar todos mis datos</button>
+        </div>
+      </div>
+
+      <div class="sec no-rule">
+        <details>
+          <summary class="eyebrow" style="cursor:pointer">Portal de Especialistas (Cédula SEP) & Desarrollador</summary>
+          <div style="display:grid;gap:10px;margin-top:12px">
+            <input id="sepCedulaInp" class="line-input" style="font-size:14px" type="text" placeholder="Cédula Profesional SEP (Psicología / Medicina / Nutrición)">
+            <button type="button" id="saveSepBtn" class="btn soft sm">Registrar credencial local</button>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <input id="devPassInp" class="line-input" style="font-size:14px" type="password" placeholder="Clave desarrollador">
+              <button type="button" id="unlockDevBtn" class="btn ghost sm">Activar</button>
+            </div>
+            <div style="font-size:11px;color:var(--muted)">Wavy V3.00NM · Edición de Autor</div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=41"></script>
 </body>
 </html>

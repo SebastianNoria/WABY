@@ -1,11 +1,11 @@
 {
-  "name": "Wavy · Calma, Constancia y Claridad",
+  "name": "Wavy · Donde tu calma se encuentra con los tuyos",
   "short_name": "Wavy",
-  "description": "Bienestar cotidiano, respiración guiada y constancia orgánica de 90 días.",
+  "description": "Bienestar biopsicosocial, regulación guiada, constancia pictórica de 90 días y compañía en calma.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F7F4EE",
-  "theme_color": "#F7F4EE",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFFFFF",
   "lang": "es"
 }
