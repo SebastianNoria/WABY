@@ -1,7 +1,7 @@
 {
   "schema": "wavy-breath-mix.v1",
-  "version": "2.00NM",
-  "generatedAt": "2026-11-29T07:40:19.409595+00:00",
+  "version": "3.00NM",
+  "generatedAt": "2026-11-29T22:24:28Z",
   "audioSpec": {
     "targetLufs": -16.0,
     "truePeakDb": -1.5,
@@ -328,6 +328,240 @@
         "estLufs": -17.35,
         "peakDb": -1.9,
         "gainCompDb": 1.35
+      },
+      "impulse_done": {
+        "rawDur": 3.763,
+        "trimStart": 0.0,
+        "trimEnd": 3.763,
+        "activeDur": 3.763,
+        "estLufs": -18.67,
+        "peakDb": -0.96,
+        "gainCompDb": 2.67
+      },
+      "impulse_peak": {
+        "rawDur": 4.391,
+        "trimStart": 0.0,
+        "trimEnd": 4.391,
+        "activeDur": 4.391,
+        "estLufs": -19.99,
+        "peakDb": -1.7,
+        "gainCompDb": 3.5
+      },
+      "calm_mid": {
+        "rawDur": 4.705,
+        "trimStart": 0.0,
+        "trimEnd": 4.705,
+        "activeDur": 4.705,
+        "estLufs": -19.02,
+        "peakDb": -2.02,
+        "gainCompDb": 3.02
+      },
+      "sigh_start": {
+        "rawDur": 4.353,
+        "trimStart": 0.0,
+        "trimEnd": 4.353,
+        "activeDur": 4.353,
+        "estLufs": -17.09,
+        "peakDb": -1.96,
+        "gainCompDb": 1.09
+      },
+      "sigh_mid": {
+        "rawDur": 3.336,
+        "trimStart": 0.0,
+        "trimEnd": 3.335,
+        "activeDur": 3.335,
+        "estLufs": -18.21,
+        "peakDb": -1.7,
+        "gainCompDb": 2.21
+      },
+      "box_start": {
+        "rawDur": 5.478,
+        "trimStart": 0.0,
+        "trimEnd": 5.478,
+        "activeDur": 5.478,
+        "estLufs": -18.93,
+        "peakDb": -1.79,
+        "gainCompDb": 2.93
+      },
+      "box_mid": {
+        "rawDur": 3.671,
+        "trimStart": 0.0,
+        "trimEnd": 3.671,
+        "activeDur": 3.671,
+        "estLufs": -18.77,
+        "peakDb": -1.73,
+        "gainCompDb": 2.77
+      },
+      "sleep_done": {
+        "rawDur": 2.493,
+        "trimStart": 0.0,
+        "trimEnd": 2.493,
+        "activeDur": 2.493,
+        "estLufs": -20.47,
+        "peakDb": -3.17,
+        "gainCompDb": 3.5
+      },
+      "sleep_mid": {
+        "rawDur": 5.697,
+        "trimStart": 0.0,
+        "trimEnd": 5.697,
+        "activeDur": 5.697,
+        "estLufs": -19.4,
+        "peakDb": -1.85,
+        "gainCompDb": 3.4
+      },
+      "wake_last3": {
+        "rawDur": 2.147,
+        "trimStart": 0.0,
+        "trimEnd": 2.147,
+        "activeDur": 2.147,
+        "estLufs": -18.08,
+        "peakDb": -2.15,
+        "gainCompDb": 2.08
+      },
+      "wh_b15": {
+        "rawDur": 2.196,
+        "trimStart": 0.0,
+        "trimEnd": 2.196,
+        "activeDur": 2.196,
+        "estLufs": -21.62,
+        "peakDb": -2.34,
+        "gainCompDb": 3.5
+      },
+      "session_done": {
+        "rawDur": 3.836,
+        "trimStart": 0.0,
+        "trimEnd": 3.836,
+        "activeDur": 3.836,
+        "estLufs": -17.96,
+        "peakDb": -1.73,
+        "gainCompDb": 1.96
+      },
+      "welcome_sigh": {
+        "rawDur": 7.608,
+        "trimStart": 0.0,
+        "trimEnd": 7.608,
+        "activeDur": 7.608,
+        "estLufs": -19.01,
+        "peakDb": -1.56,
+        "gainCompDb": 3.01
+      },
+      "welcome_calm": {
+        "rawDur": 7.332,
+        "trimStart": 0.0,
+        "trimEnd": 7.332,
+        "activeDur": 7.332,
+        "estLufs": -18.76,
+        "peakDb": -1.69,
+        "gainCompDb": 2.76
+      },
+      "wh_final_done": {
+        "rawDur": 5.32,
+        "trimStart": 0.0,
+        "trimEnd": 5.32,
+        "activeDur": 5.32,
+        "estLufs": -19.01,
+        "peakDb": -2.1,
+        "gainCompDb": 3.01
+      },
+      "welcome_box": {
+        "rawDur": 7.048,
+        "trimStart": 0.0,
+        "trimEnd": 7.048,
+        "activeDur": 7.048,
+        "estLufs": -18.43,
+        "peakDb": -1.8,
+        "gainCompDb": 2.43
+      },
+      "welcome_impulse": {
+        "rawDur": 7.24,
+        "trimStart": 0.0,
+        "trimEnd": 7.23,
+        "activeDur": 7.23,
+        "estLufs": -18.72,
+        "peakDb": -1.9,
+        "gainCompDb": 2.72
+      },
+      "dur_2": {
+        "rawDur": 1.542,
+        "trimStart": 0.0,
+        "trimEnd": 1.532,
+        "activeDur": 1.532,
+        "estLufs": -22.95,
+        "peakDb": -2.19,
+        "gainCompDb": 3.5
+      },
+      "welcome_wake": {
+        "rawDur": 6.927,
+        "trimStart": 0.0,
+        "trimEnd": 6.927,
+        "activeDur": 6.927,
+        "estLufs": -18.15,
+        "peakDb": -1.86,
+        "gainCompDb": 2.15
+      },
+      "welcome_wimhof": {
+        "rawDur": 6.754,
+        "trimStart": 0.0,
+        "trimEnd": 6.754,
+        "activeDur": 6.754,
+        "estLufs": -18.6,
+        "peakDb": -1.83,
+        "gainCompDb": 2.6
+      },
+      "dur_5": {
+        "rawDur": 1.746,
+        "trimStart": 0.0,
+        "trimEnd": 1.736,
+        "activeDur": 1.736,
+        "estLufs": -22.71,
+        "peakDb": -1.97,
+        "gainCompDb": 3.5
+      },
+      "dur_15": {
+        "rawDur": 1.845,
+        "trimStart": 0.0,
+        "trimEnd": 1.835,
+        "activeDur": 1.835,
+        "estLufs": -22.35,
+        "peakDb": -2.17,
+        "gainCompDb": 3.5
+      },
+      "dur_10": {
+        "rawDur": 1.679,
+        "trimStart": 0.0,
+        "trimEnd": 1.679,
+        "activeDur": 1.679,
+        "estLufs": -21.24,
+        "peakDb": -1.91,
+        "gainCompDb": 3.5
+      },
+      "dur_20": {
+        "rawDur": 1.572,
+        "trimStart": 0.0,
+        "trimEnd": 1.562,
+        "activeDur": 1.562,
+        "estLufs": -21.2,
+        "peakDb": -2.15,
+        "gainCompDb": 3.5
+      },
+      "bells_intro": {
+        "rawDur": 5.648,
+        "trimStart": 0.0,
+        "trimEnd": 5.647,
+        "activeDur": 5.647,
+        "estLufs": -18.34,
+        "peakDb": -1.81,
+        "gainCompDb": 2.34
+      },
+      "welcome_sleep": {
+        "rawDur": 7.537,
+        "trimStart": 0.0,
+        "trimEnd": 7.537,
+        "activeDur": 7.537,
+        "estLufs": -18.1,
+        "peakDb": -1.92,
+        "gainCompDb": 2.1
       }
     },
     "marcela": {
@@ -636,6 +870,240 @@
         "estLufs": -17.12,
         "peakDb": -1.41,
         "gainCompDb": 1.12
+      },
+      "calm_mid": {
+        "rawDur": 5.218,
+        "trimStart": 0.0,
+        "trimEnd": 5.218,
+        "activeDur": 5.218,
+        "estLufs": -18.02,
+        "peakDb": -2.23,
+        "gainCompDb": 2.02
+      },
+      "session_done": {
+        "rawDur": 4.299,
+        "trimStart": 0.0,
+        "trimEnd": 4.299,
+        "activeDur": 4.299,
+        "estLufs": -17.03,
+        "peakDb": -2.02,
+        "gainCompDb": 1.03
+      },
+      "impulse_done": {
+        "rawDur": 4.001,
+        "trimStart": 0.0,
+        "trimEnd": 4.001,
+        "activeDur": 4.001,
+        "estLufs": -18.45,
+        "peakDb": -2.18,
+        "gainCompDb": 2.45
+      },
+      "impulse_peak": {
+        "rawDur": 5.5,
+        "trimStart": 0.0,
+        "trimEnd": 5.5,
+        "activeDur": 5.5,
+        "estLufs": -18.24,
+        "peakDb": -1.81,
+        "gainCompDb": 2.24
+      },
+      "sigh_start": {
+        "rawDur": 5.657,
+        "trimStart": 0.0,
+        "trimEnd": 5.657,
+        "activeDur": 5.657,
+        "estLufs": -17.84,
+        "peakDb": -2.06,
+        "gainCompDb": 1.84
+      },
+      "sigh_mid": {
+        "rawDur": 3.476,
+        "trimStart": 0.0,
+        "trimEnd": 3.476,
+        "activeDur": 3.476,
+        "estLufs": -17.42,
+        "peakDb": -1.9,
+        "gainCompDb": 1.42
+      },
+      "box_mid": {
+        "rawDur": 4.224,
+        "trimStart": 0.0,
+        "trimEnd": 4.204,
+        "activeDur": 4.204,
+        "estLufs": -17.96,
+        "peakDb": -1.87,
+        "gainCompDb": 1.96
+      },
+      "box_start": {
+        "rawDur": 5.468,
+        "trimStart": 0.0,
+        "trimEnd": 5.468,
+        "activeDur": 5.468,
+        "estLufs": -17.01,
+        "peakDb": -1.71,
+        "gainCompDb": 1.01
+      },
+      "sleep_mid": {
+        "rawDur": 5.541,
+        "trimStart": 0.0,
+        "trimEnd": 5.541,
+        "activeDur": 5.541,
+        "estLufs": -18.95,
+        "peakDb": -2.03,
+        "gainCompDb": 2.95
+      },
+      "sleep_done": {
+        "rawDur": 2.849,
+        "trimStart": 0.0,
+        "trimEnd": 2.849,
+        "activeDur": 2.849,
+        "estLufs": -21.06,
+        "peakDb": -1.95,
+        "gainCompDb": 3.5
+      },
+      "wake_last3": {
+        "rawDur": 1.866,
+        "trimStart": 0.0,
+        "trimEnd": 1.865,
+        "activeDur": 1.865,
+        "estLufs": -17.62,
+        "peakDb": -2.1,
+        "gainCompDb": 1.62
+      },
+      "wh_b15": {
+        "rawDur": 1.633,
+        "trimStart": 0.0,
+        "trimEnd": 1.623,
+        "activeDur": 1.623,
+        "estLufs": -19.01,
+        "peakDb": -2.22,
+        "gainCompDb": 3.01
+      },
+      "wh_final_done": {
+        "rawDur": 5.252,
+        "trimStart": 0.0,
+        "trimEnd": 5.252,
+        "activeDur": 5.252,
+        "estLufs": -17.85,
+        "peakDb": -1.79,
+        "gainCompDb": 1.85
+      },
+      "welcome_calm": {
+        "rawDur": 9.747,
+        "trimStart": 0.0,
+        "trimEnd": 9.747,
+        "activeDur": 9.747,
+        "estLufs": -17.57,
+        "peakDb": -1.81,
+        "gainCompDb": 1.57
+      },
+      "welcome_impulse": {
+        "rawDur": 9.555,
+        "trimStart": 0.0,
+        "trimEnd": 9.555,
+        "activeDur": 9.555,
+        "estLufs": -18.6,
+        "peakDb": -1.8,
+        "gainCompDb": 2.6
+      },
+      "welcome_box": {
+        "rawDur": 8.163,
+        "trimStart": 0.0,
+        "trimEnd": 8.163,
+        "activeDur": 8.163,
+        "estLufs": -19.03,
+        "peakDb": -1.74,
+        "gainCompDb": 3.03
+      },
+      "welcome_wake": {
+        "rawDur": 8.358,
+        "trimStart": 0.0,
+        "trimEnd": 8.358,
+        "activeDur": 8.358,
+        "estLufs": -17.73,
+        "peakDb": -1.93,
+        "gainCompDb": 1.73
+      },
+      "welcome_sleep": {
+        "rawDur": 10.431,
+        "trimStart": 0.0,
+        "trimEnd": 10.431,
+        "activeDur": 10.431,
+        "estLufs": -18.77,
+        "peakDb": -1.84,
+        "gainCompDb": 2.77
+      },
+      "welcome_wimhof": {
+        "rawDur": 7.486,
+        "trimStart": 0.0,
+        "trimEnd": 7.486,
+        "activeDur": 7.486,
+        "estLufs": -18.6,
+        "peakDb": -1.69,
+        "gainCompDb": 2.6
+      },
+      "dur_2": {
+        "rawDur": 1.821,
+        "trimStart": 0.0,
+        "trimEnd": 1.821,
+        "activeDur": 1.821,
+        "estLufs": -20.1,
+        "peakDb": -2.18,
+        "gainCompDb": 3.5
+      },
+      "dur_5": {
+        "rawDur": 1.884,
+        "trimStart": 0.0,
+        "trimEnd": 1.884,
+        "activeDur": 1.884,
+        "estLufs": -20.79,
+        "peakDb": -2.27,
+        "gainCompDb": 3.5
+      },
+      "dur_10": {
+        "rawDur": 1.673,
+        "trimStart": 0.0,
+        "trimEnd": 1.653,
+        "activeDur": 1.653,
+        "estLufs": -20.29,
+        "peakDb": -2.21,
+        "gainCompDb": 3.5
+      },
+      "dur_15": {
+        "rawDur": 1.897,
+        "trimStart": 0.0,
+        "trimEnd": 1.897,
+        "activeDur": 1.897,
+        "estLufs": -20.89,
+        "peakDb": -2.48,
+        "gainCompDb": 3.5
+      },
+      "welcome_sigh": {
+        "rawDur": 7.498,
+        "trimStart": 0.0,
+        "trimEnd": 7.498,
+        "activeDur": 7.498,
+        "estLufs": -18.41,
+        "peakDb": -1.81,
+        "gainCompDb": 2.41
+      },
+      "bells_intro": {
+        "rawDur": 6.943,
+        "trimStart": 0.0,
+        "trimEnd": 6.943,
+        "activeDur": 6.943,
+        "estLufs": -18.6,
+        "peakDb": -1.92,
+        "gainCompDb": 2.6
+      },
+      "dur_20": {
+        "rawDur": 1.661,
+        "trimStart": 0.0,
+        "trimEnd": 1.661,
+        "activeDur": 1.661,
+        "estLufs": -21.93,
+        "peakDb": -1.97,
+        "gainCompDb": 3.5
       }
     },
     "adriel": {
@@ -944,6 +1412,240 @@
         "estLufs": -21.05,
         "peakDb": -2.16,
         "gainCompDb": 5.05
+      },
+      "session_done": {
+        "rawDur": 4.951,
+        "trimStart": 0.0,
+        "trimEnd": 4.951,
+        "activeDur": 4.951,
+        "estLufs": -19.33,
+        "peakDb": -1.96,
+        "gainCompDb": 3.33
+      },
+      "calm_mid": {
+        "rawDur": 6.267,
+        "trimStart": 0.0,
+        "trimEnd": 6.267,
+        "activeDur": 6.267,
+        "estLufs": -18.42,
+        "peakDb": -1.89,
+        "gainCompDb": 2.42
+      },
+      "impulse_done": {
+        "rawDur": 4.737,
+        "trimStart": 0.0,
+        "trimEnd": 4.736,
+        "activeDur": 4.736,
+        "estLufs": -17.63,
+        "peakDb": -1.91,
+        "gainCompDb": 1.63
+      },
+      "impulse_peak": {
+        "rawDur": 5.721,
+        "trimStart": 0.0,
+        "trimEnd": 5.711,
+        "activeDur": 5.711,
+        "estLufs": -17.92,
+        "peakDb": -1.92,
+        "gainCompDb": 1.92
+      },
+      "sigh_start": {
+        "rawDur": 6.934,
+        "trimStart": 0.0,
+        "trimEnd": 6.934,
+        "activeDur": 6.934,
+        "estLufs": -18.54,
+        "peakDb": -1.71,
+        "gainCompDb": 2.54
+      },
+      "sigh_mid": {
+        "rawDur": 5.824,
+        "trimStart": 0.0,
+        "trimEnd": 5.824,
+        "activeDur": 5.824,
+        "estLufs": -18.75,
+        "peakDb": -1.7,
+        "gainCompDb": 2.75
+      },
+      "box_mid": {
+        "rawDur": 5.081,
+        "trimStart": 0.0,
+        "trimEnd": 5.081,
+        "activeDur": 5.081,
+        "estLufs": -18.07,
+        "peakDb": -1.73,
+        "gainCompDb": 2.07
+      },
+      "box_start": {
+        "rawDur": 8.079,
+        "trimStart": 0.0,
+        "trimEnd": 8.079,
+        "activeDur": 8.079,
+        "estLufs": -19.34,
+        "peakDb": -1.74,
+        "gainCompDb": 3.34
+      },
+      "wake_last3": {
+        "rawDur": 1.834,
+        "trimStart": 0.0,
+        "trimEnd": 1.834,
+        "activeDur": 1.834,
+        "estLufs": -21.39,
+        "peakDb": -2.49,
+        "gainCompDb": 3.5
+      },
+      "sleep_done": {
+        "rawDur": 3.06,
+        "trimStart": 0.0,
+        "trimEnd": 3.06,
+        "activeDur": 3.06,
+        "estLufs": -19.22,
+        "peakDb": -1.8,
+        "gainCompDb": 3.22
+      },
+      "sleep_mid": {
+        "rawDur": 6.368,
+        "trimStart": 0.0,
+        "trimEnd": 6.368,
+        "activeDur": 6.368,
+        "estLufs": -18.78,
+        "peakDb": -1.95,
+        "gainCompDb": 2.78
+      },
+      "wh_b15": {
+        "rawDur": 2.976,
+        "trimStart": 0.0,
+        "trimEnd": 2.976,
+        "activeDur": 2.976,
+        "estLufs": -20.81,
+        "peakDb": -2.32,
+        "gainCompDb": 3.5
+      },
+      "wh_final_done": {
+        "rawDur": 5.161,
+        "trimStart": 0.0,
+        "trimEnd": 5.161,
+        "activeDur": 5.161,
+        "estLufs": -18.58,
+        "peakDb": -1.9,
+        "gainCompDb": 2.58
+      },
+      "welcome_calm": {
+        "rawDur": 8.937,
+        "trimStart": 0.0,
+        "trimEnd": 8.937,
+        "activeDur": 8.937,
+        "estLufs": -18.88,
+        "peakDb": -1.8,
+        "gainCompDb": 2.88
+      },
+      "welcome_impulse": {
+        "rawDur": 9.116,
+        "trimStart": 0.0,
+        "trimEnd": 9.116,
+        "activeDur": 9.116,
+        "estLufs": -18.15,
+        "peakDb": -1.66,
+        "gainCompDb": 2.15
+      },
+      "welcome_box": {
+        "rawDur": 8.802,
+        "trimStart": 0.0,
+        "trimEnd": 8.801,
+        "activeDur": 8.801,
+        "estLufs": -18.63,
+        "peakDb": -1.92,
+        "gainCompDb": 2.63
+      },
+      "welcome_sigh": {
+        "rawDur": 9.754,
+        "trimStart": 0.0,
+        "trimEnd": 9.754,
+        "activeDur": 9.754,
+        "estLufs": -19.2,
+        "peakDb": -1.88,
+        "gainCompDb": 3.2
+      },
+      "welcome_sleep": {
+        "rawDur": 9.185,
+        "trimStart": 0.0,
+        "trimEnd": 9.185,
+        "activeDur": 9.185,
+        "estLufs": -18.24,
+        "peakDb": -1.84,
+        "gainCompDb": 2.24
+      },
+      "welcome_wake": {
+        "rawDur": 8.047,
+        "trimStart": 0.0,
+        "trimEnd": 8.047,
+        "activeDur": 8.047,
+        "estLufs": -18.11,
+        "peakDb": -1.83,
+        "gainCompDb": 2.11
+      },
+      "welcome_wimhof": {
+        "rawDur": 8.728,
+        "trimStart": 0.0,
+        "trimEnd": 8.728,
+        "activeDur": 8.728,
+        "estLufs": -18.61,
+        "peakDb": -1.85,
+        "gainCompDb": 2.61
+      },
+      "dur_2": {
+        "rawDur": 2.206,
+        "trimStart": 0.0,
+        "trimEnd": 2.206,
+        "activeDur": 2.206,
+        "estLufs": -21.27,
+        "peakDb": -2.07,
+        "gainCompDb": 3.5
+      },
+      "dur_5": {
+        "rawDur": 2.151,
+        "trimStart": 0.0,
+        "trimEnd": 2.151,
+        "activeDur": 2.151,
+        "estLufs": -21.92,
+        "peakDb": -2.75,
+        "gainCompDb": 3.5
+      },
+      "dur_10": {
+        "rawDur": 2.1,
+        "trimStart": 0.0,
+        "trimEnd": 2.1,
+        "activeDur": 2.1,
+        "estLufs": -21.75,
+        "peakDb": -2.01,
+        "gainCompDb": 3.5
+      },
+      "dur_20": {
+        "rawDur": 2.17,
+        "trimStart": 0.0,
+        "trimEnd": 2.17,
+        "activeDur": 2.17,
+        "estLufs": -21.71,
+        "peakDb": -2.21,
+        "gainCompDb": 3.5
+      },
+      "bells_intro": {
+        "rawDur": 7.103,
+        "trimStart": 0.0,
+        "trimEnd": 7.103,
+        "activeDur": 7.103,
+        "estLufs": -17.84,
+        "peakDb": -1.83,
+        "gainCompDb": 1.84
+      },
+      "dur_15": {
+        "rawDur": 2.275,
+        "trimStart": 0.0,
+        "trimEnd": 2.265,
+        "activeDur": 2.265,
+        "estLufs": -20.55,
+        "peakDb": -2.04,
+        "gainCompDb": 3.5
       }
     },
     "juanpa": {
@@ -1252,6 +1954,240 @@
         "estLufs": -17.96,
         "peakDb": -2.12,
         "gainCompDb": 1.96
+      },
+      "calm_mid": {
+        "rawDur": 5.781,
+        "trimStart": 0.0,
+        "trimEnd": 5.78,
+        "activeDur": 5.78,
+        "estLufs": -18.79,
+        "peakDb": -2.0,
+        "gainCompDb": 2.79
+      },
+      "session_done": {
+        "rawDur": 4.318,
+        "trimStart": 0.0,
+        "trimEnd": 4.318,
+        "activeDur": 4.318,
+        "estLufs": -17.6,
+        "peakDb": -1.9,
+        "gainCompDb": 1.6
+      },
+      "impulse_done": {
+        "rawDur": 4.925,
+        "trimStart": 0.0,
+        "trimEnd": 4.925,
+        "activeDur": 4.925,
+        "estLufs": -18.25,
+        "peakDb": -2.14,
+        "gainCompDb": 2.25
+      },
+      "impulse_peak": {
+        "rawDur": 5.499,
+        "trimStart": 0.0,
+        "trimEnd": 5.499,
+        "activeDur": 5.499,
+        "estLufs": -17.59,
+        "peakDb": -1.99,
+        "gainCompDb": 1.59
+      },
+      "sigh_start": {
+        "rawDur": 5.967,
+        "trimStart": 0.0,
+        "trimEnd": 5.967,
+        "activeDur": 5.967,
+        "estLufs": -17.69,
+        "peakDb": -1.95,
+        "gainCompDb": 1.69
+      },
+      "sigh_mid": {
+        "rawDur": 5.776,
+        "trimStart": 0.0,
+        "trimEnd": 5.776,
+        "activeDur": 5.776,
+        "estLufs": -17.97,
+        "peakDb": -2.02,
+        "gainCompDb": 1.97
+      },
+      "box_start": {
+        "rawDur": 8.009,
+        "trimStart": 0.0,
+        "trimEnd": 8.009,
+        "activeDur": 8.009,
+        "estLufs": -18.7,
+        "peakDb": -1.96,
+        "gainCompDb": 2.7
+      },
+      "box_mid": {
+        "rawDur": 5.11,
+        "trimStart": 0.0,
+        "trimEnd": 5.11,
+        "activeDur": 5.11,
+        "estLufs": -18.53,
+        "peakDb": -1.87,
+        "gainCompDb": 2.53
+      },
+      "sleep_done": {
+        "rawDur": 2.87,
+        "trimStart": 0.0,
+        "trimEnd": 2.87,
+        "activeDur": 2.87,
+        "estLufs": -24.34,
+        "peakDb": -3.77,
+        "gainCompDb": 3.5
+      },
+      "sleep_mid": {
+        "rawDur": 5.353,
+        "trimStart": 0.0,
+        "trimEnd": 5.353,
+        "activeDur": 5.353,
+        "estLufs": -18.41,
+        "peakDb": -1.91,
+        "gainCompDb": 2.41
+      },
+      "wake_last3": {
+        "rawDur": 1.433,
+        "trimStart": 0.0,
+        "trimEnd": 1.433,
+        "activeDur": 1.433,
+        "estLufs": -22.05,
+        "peakDb": -4.61,
+        "gainCompDb": 3.5
+      },
+      "wh_b15": {
+        "rawDur": 2.094,
+        "trimStart": 0.0,
+        "trimEnd": 2.094,
+        "activeDur": 2.094,
+        "estLufs": -26.56,
+        "peakDb": -3.4,
+        "gainCompDb": 3.5
+      },
+      "wh_final_done": {
+        "rawDur": 5.371,
+        "trimStart": 0.0,
+        "trimEnd": 5.37,
+        "activeDur": 5.37,
+        "estLufs": -18.71,
+        "peakDb": -1.96,
+        "gainCompDb": 2.71
+      },
+      "welcome_calm": {
+        "rawDur": 8.584,
+        "trimStart": 0.0,
+        "trimEnd": 8.584,
+        "activeDur": 8.584,
+        "estLufs": -18.83,
+        "peakDb": -1.68,
+        "gainCompDb": 2.83
+      },
+      "welcome_sigh": {
+        "rawDur": 9.223,
+        "trimStart": 0.0,
+        "trimEnd": 9.223,
+        "activeDur": 9.223,
+        "estLufs": -18.52,
+        "peakDb": -1.87,
+        "gainCompDb": 2.52
+      },
+      "welcome_box": {
+        "rawDur": 8.496,
+        "trimStart": 0.0,
+        "trimEnd": 8.496,
+        "activeDur": 8.496,
+        "estLufs": -18.66,
+        "peakDb": -1.82,
+        "gainCompDb": 2.66
+      },
+      "welcome_sleep": {
+        "rawDur": 7.648,
+        "trimStart": 0.0,
+        "trimEnd": 7.647,
+        "activeDur": 7.647,
+        "estLufs": -17.7,
+        "peakDb": -1.87,
+        "gainCompDb": 1.7
+      },
+      "welcome_wake": {
+        "rawDur": 8.404,
+        "trimStart": 0.0,
+        "trimEnd": 8.404,
+        "activeDur": 8.404,
+        "estLufs": -18.03,
+        "peakDb": -1.82,
+        "gainCompDb": 2.03
+      },
+      "dur_2": {
+        "rawDur": 1.992,
+        "trimStart": 0.0,
+        "trimEnd": 1.992,
+        "activeDur": 1.992,
+        "estLufs": -21.69,
+        "peakDb": -2.18,
+        "gainCompDb": 3.5
+      },
+      "welcome_wimhof": {
+        "rawDur": 8.316,
+        "trimStart": 0.0,
+        "trimEnd": 8.316,
+        "activeDur": 8.316,
+        "estLufs": -18.22,
+        "peakDb": -2.03,
+        "gainCompDb": 2.22
+      },
+      "welcome_impulse": {
+        "rawDur": 7.703,
+        "trimStart": 0.0,
+        "trimEnd": 7.703,
+        "activeDur": 7.703,
+        "estLufs": -18.18,
+        "peakDb": -1.88,
+        "gainCompDb": 2.18
+      },
+      "dur_10": {
+        "rawDur": 2.191,
+        "trimStart": 0.0,
+        "trimEnd": 2.191,
+        "activeDur": 2.191,
+        "estLufs": -23.25,
+        "peakDb": -2.46,
+        "gainCompDb": 3.5
+      },
+      "dur_15": {
+        "rawDur": 2.154,
+        "trimStart": 0.0,
+        "trimEnd": 2.154,
+        "activeDur": 2.154,
+        "estLufs": -21.95,
+        "peakDb": -2.32,
+        "gainCompDb": 3.5
+      },
+      "dur_20": {
+        "rawDur": 2.214,
+        "trimStart": 0.0,
+        "trimEnd": 2.213,
+        "activeDur": 2.213,
+        "estLufs": -22.42,
+        "peakDb": -2.25,
+        "gainCompDb": 3.5
+      },
+      "bells_intro": {
+        "rawDur": 6.651,
+        "trimStart": 0.0,
+        "trimEnd": 6.651,
+        "activeDur": 6.651,
+        "estLufs": -17.55,
+        "peakDb": -1.97,
+        "gainCompDb": 1.55
+      },
+      "dur_5": {
+        "rawDur": 2.115,
+        "trimStart": 0.0,
+        "trimEnd": 2.115,
+        "activeDur": 2.115,
+        "estLufs": -22.54,
+        "peakDb": -2.09,
+        "gainCompDb": 3.5
       }
     }
   },

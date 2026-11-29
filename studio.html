@@ -226,7 +226,7 @@
     <!-- LEFT: MEDIA POOL (ALL 152 MP3s) -->
     <aside class="pool">
       <div class="pool-tabs">
-        <button class="pool-tab on" data-ptab="std">Voz Estándar (28)</button>
+        <button class="pool-tab on" data-ptab="std">Voz Estándar (54)</button>
         <button class="pool-tab" data-ptab="dev">Sebas Dev (6)</button>
         <button class="pool-tab" data-ptab="lect">Lecturas (16)</button>
       </div>
@@ -415,6 +415,7 @@ const tlCtx = tlCanvas.getContext('2d');
 
 const PHASE_COLORS = {
   countdown: '#C29B57',
+  bells: '#E8C57B',
   intro: '#9F8660',
   in: '#4A8EC2',
   hold: '#7B69B5',
@@ -453,7 +454,7 @@ async function init() {
   rebuildTimeline();
   renderPool();
   bindUI();
-  $('statusLeft').textContent = `Listo · 136 clips de voz + ${lecturas.length} lecturas narradas (152 MP3 totales)`;
+  $('statusLeft').textContent = `Listo · 240 clips de voz + ${lecturas.length} lecturas narradas (${240 + lecturas.length} MP3 totales)`;
 }
 
 function getCurrentPattern() {
