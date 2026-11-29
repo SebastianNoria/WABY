@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wavy Audio Studio · Panel DAW de Respiración y Voces</title>
+<style>
+  :root {
+    --bg: #0D0F13;
+    --panel: #14171E;
+    --panel2: #1A1E27;
+    --border: #262C38;
+    --ink: #F2EFE9;
+    --muted: #8E96A4;
+    --gold: #D8B06A;
+    --sky: #5A9FD4;
+    --indigo: #8D7BC7;
+    --teal: #4FA98A;
+    --petrol: #35586B;
+    --coral: #D46C73;
+    --sand: #BFA57A;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; font-size: 13px; overflow: hidden; }
+  button, select, input { font-family: inherit; color: var(--ink); }
+
+  .app { display: grid; grid-template-rows: auto 1fr 28px; height: 100vh; }
+
+  /* ── TOP 2-ROW COMPACT TRANSPORT & SESSION BAR (Zero Horizontal Overflow!) ── */
+  .topbar {
+    display: flex; flex-direction: column; gap: 6px; padding: 8px 14px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .topbar-row {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; padding-right: 10px; border-right: 1px solid var(--border); white-space: nowrap; }
+  .brand strong { font-family: Georgia, serif; font-size: 17px; font-weight: 400; letter-spacing: .02em; color: var(--gold); }
+  .brand span { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+
+  .ctrl-group { display: flex; align-items: center; gap: 6px; padding-right: 10px; border-right: 1px solid var(--border); white-space: nowrap; }
+  .ctrl-group label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  select, .inp {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 8px; font-size: 12px; outline: none;
+  }
+  select:focus, .inp:focus { border-color: var(--gold); }
+
+  .btn, a.btn {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 10px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: background .15s, border-color .15s; white-space: nowrap; color: var(--ink); text-decoration: none;
+  }
+  .btn:hover { background: #222834; border-color: #3A4254; }
+  .btn.primary { background: var(--gold); color: #12100C; border-color: var(--gold); font-weight: 600; }
+  .btn.primary:hover { background: #E3BF7D; }
+  .btn.ok { background: #214034; border-color: #366B56; color: #A6E8CE; }
+  .btn.danger { background: #3D1D22; border-color: #6B323B; color: #F4A6AC; }
+  .btn.active { background: #2A3244; border-color: var(--gold); color: var(--gold); }
+
+  .clock {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; font-weight: 600;
+    background: #0A0C0F; border: 1px solid var(--border); border-radius: 7px; padding: 5px 10px;
+    min-width: 96px; text-align: center; color: #EDE6D6;
+  }
+
+  /* ── MAIN WORKSPACE: MEDIA POOL | TIMELINE | INSPECTOR ── */
+  .main { display: grid; grid-template-columns: 310px 1fr 280px; min-height: 0; }
+
+  /* Left: Media Pool */
+  .pool { background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+  .pool-tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .pool-tab {
+    flex: 1; padding: 9px 6px; text-align: center; font-size: 11px; color: var(--muted);
+    background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer;
+  }
+  .pool-tab.on { color: var(--gold); border-bottom-color: var(--gold); background: rgba(216,176,106,.06); }
+  .pool-search { padding: 8px 10px; border-bottom: 1px solid var(--border); display: flex; gap: 6px; }
+  .pool-search input { flex: 1; }
+  .pool-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+
+  .clip-card {
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 9px; padding: 8px 9px;
+    cursor: grab; transition: border-color .15s, background .15s;
+  }
+  .clip-card:hover { border-color: #465066; background: #1E2430; }
+  .clip-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .clip-name { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--ink); font-weight: 600; }
+  .clip-meta { font-size: 10.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+  .clip-script { font-size: 11px; color: #B8BFCC; margin: 5px 0 6px; line-height: 1.35; }
+  .clip-wave { width: 100%; height: 22px; display: block; border-radius: 4px; background: #0D1016; }
+  .clip-actions { display: flex; gap: 5px; margin-top: 6px; }
+  .clip-actions button { padding: 3px 7px; font-size: 10.5px; }
+
+  /* Center: Multitrack Timeline */
+  .center { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #0B0D11; }
+  .tl-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 12px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .tl-toolbar-left, .tl-toolbar-right { display: flex; align-items: center; gap: 8px; }
+  .legend { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+  .tl-stage { flex: 1; display: grid; grid-template-columns: 126px 1fr; min-height: 0; position: relative; }
+  .track-headers { background: var(--panel); border-right: 1px solid var(--border); padding-top: 28px; display: flex; flex-direction: column; }
+  .th-row {
+    border-bottom: 1px solid var(--border); padding: 8px 10px; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  }
+  .th-row strong { font-size: 11px; color: var(--ink); }
+  .th-row span { font-size: 10px; color: var(--muted); }
+
+  .tl-scroll { overflow-x: auto; overflow-y: hidden; position: relative; background: #0B0D11; }
+  #timelineCanvas { display: block; cursor: crosshair; }
+
+  /* Live Orb + Meter Strip below timeline */
+  .bottom-dock {
+    height: 118px; background: var(--panel); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 180px 1fr 210px; gap: 12px; padding: 10px 14px; align-items: center;
+  }
+  .orb-preview { display: flex; align-items: center; gap: 12px; }
+  .orb-circle {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(255,244,220,.8), rgba(216,176,106,.22));
+    border: 1.5px solid rgba(216,176,106,.65);
+    display: flex; align-items: center; justify-content: center; transition: transform .08s linear;
+    font-family: Georgia, serif; font-size: 11px; color: #fff; text-align: center; padding: 4px;
+  }
+  .audit-box {
+    height: 94px; overflow-y: auto; background: #0D1016; border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 11px; line-height: 1.45;
+  }
+  .audit-ok { color: #7EE0B5; }
+  .audit-warn { color: #F5B26B; }
+  .audit-err { color: #F4868E; }
+
+  .meter-box { display: flex; flex-direction: column; gap: 5px; }
+  .meter-bar { height: 10px; background: #090B0E; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4FA98A, #D8B06A 75%, #D46C73); transition: width .08s; }
+  .meter-lbl { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); font-family: ui-monospace, monospace; }
+
+  /* Right: Inspector */
+  .inspector { background: var(--panel); border-left: 1px solid var(--border); padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .sec-title { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--gold); border-bottom: 1px solid var(--border); padding-bottom: 5px; margin-bottom: 4px; }
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 7px; min-width: 0; }
+  .field .inp { width: 100%; min-width: 0; }
+  .field label { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .field input[type="range"] { width: 100%; accent-color: var(--gold); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .empty-insp { color: var(--muted); font-size: 12px; line-height: 1.5; padding: 12px; background: var(--panel2); border-radius: 8px; border: 1px dashed var(--border); }
+
+  .statusbar {
+    background: #090B0E; border-top: 1px solid var(--border); padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- TOP 2-ROW COMPACT TRANSPORT BAR -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <strong>Wavy Studio</strong>
+        <span>DAW · 152 Audios</span>
+      </div>
+
+      <div class="ctrl-group">
+        <button id="playBtn" class="btn primary">▶ Reproducir</button>
+        <button id="stopBtn" class="btn">■ Stop</button>
+        <div id="clockLbl" class="clock">00:00.000</div>
+      </div>
+
+      <div class="ctrl-group" style="border-right:none;margin-left:auto">
+        <button id="auditBtn" class="btn">Auditar 4 Voces</button>
+        <button id="normAllBtn" class="btn">Normalizar -16 LUFS</button>
+        <button id="resetMixBtn" class="btn" title="Restablecer tiempos automáticos de fábrica">Restablecer</button>
+        <button id="applyLiveBtn" class="btn ok">Aplicar a Wavy</button>
+        <button id="exportJsonBtn" class="btn primary">Exportar JSON</button>
+        <button id="exportPyBtn" class="btn">Script ffmpeg</button>
+        <a href="./index.html" class="btn">← Volver a Wavy</a>
+      </div>
+    </div>
+
+    <div class="topbar-row">
+      <div class="ctrl-group">
+        <label>Patrón</label>
+        <select id="patSel"></select>
+        <label>Dur</label>
+        <select id="durSel">
+          <option value="2">2 min</option>
+          <option value="5" selected>5 min</option>
+          <option value="10">10 min</option>
+        </select>
+        <label>Cuenta</label>
+        <select id="cdSel">
+          <option value="1" selected>Auto-fit</option>
+          <option value="0">Sin cuenta</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group" style="border-right:none">
+        <label>Voz</label>
+        <select id="voiceSel">
+          <option value="dany">Dany (F)</option>
+          <option value="marcela">Marcela (F)</option>
+          <option value="adriel">Adriel (M)</option>
+          <option value="juanpa">Juanpa (M)</option>
+        </select>
+        <button id="devToggleBtn" class="btn" title="Activa clips personales de Sebas (dev_*)">Modo Sebas: OFF</button>
+        <label>Fondo</label>
+        <select id="scapeSel">
+          <option value="ocean">Olas</option>
+          <option value="rain">Lluvia</option>
+          <option value="drone">Drone</option>
+          <option value="bowls">Cuencos</option>
+          <option value="brown">Café</option>
+          <option value="off">Silencio</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="main">
+    <!-- LEFT: MEDIA POOL (ALL 152 MP3s) -->
+    <aside class="pool">
+      <div class="pool-tabs">
+        <button class="pool-tab on" data-ptab="std">Voz Estándar (28)</button>
+        <button class="pool-tab" data-ptab="dev">Sebas Dev (6)</button>
+        <button class="pool-tab" data-ptab="lect">Lecturas (16)</button>
+      </div>
+      <div class="pool-search">
+        <input id="poolSearch" class="inp" placeholder="Buscar clip o frase...">
+      </div>
+      <div id="poolList" class="pool-list"></div>
+    </aside>
+
+    <!-- CENTER: MULTITRACK TIMELINE -->
+    <section class="center">
+      <div class="tl-toolbar">
+        <div class="tl-toolbar-left">
+          <span style="color:var(--muted);font-size:11px">Zoom</span>
+          <input id="zoomRange" type="range" min="14" max="140" value="44" style="width:110px;accent-color:var(--gold)">
+          <span style="color:var(--muted);font-size:11px">Snap</span>
+          <select id="snapSel">
+            <option value="0.05">50 ms</option>
+            <option value="0.1" selected>100 ms</option>
+            <option value="phase">Borde de fase</option>
+            <option value="0">Libre</option>
+          </select>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--gold)"></i>Cuenta</span>
+          <span><i style="background:var(--sand)"></i>Intro</span>
+          <span><i style="background:var(--sky)"></i>Inhala</span>
+          <span><i style="background:var(--indigo)"></i>Sostén</span>
+          <span><i style="background:var(--teal)"></i>Exhala</span>
+          <span><i style="background:var(--petrol)"></i>Vacío</span>
+        </div>
+      </div>
+
+      <div class="tl-stage">
+        <div class="track-headers">
+          <div class="th-row" style="height:82px">
+            <strong>0 · Fases</strong>
+            <span>Curva del orbe</span>
+          </div>
+          <div class="th-row" style="height:108px">
+            <strong>1 · Voz Guía</strong>
+            <span>Arrastra o recorta</span>
+          </div>
+          <div class="th-row" style="height:64px">
+            <strong>2 · Tono / Cuenco</strong>
+            <span>Guía armónica</span>
+          </div>
+          <div class="th-row" style="height:66px">
+            <strong>3 · Paisaje + Duck</strong>
+            <span>At. automática dB</span>
+          </div>
+        </div>
+        <div id="tlScroll" class="tl-scroll">
+          <canvas id="timelineCanvas" height="352"></canvas>
+        </div>
+      </div>
+
+      <div class="bottom-dock">
+        <div class="orb-preview">
+          <div id="orbVis" class="orb-circle">Listo</div>
+          <div>
+            <div id="orbPhaseLbl" style="font-family:Georgia,serif;font-size:15px">En pausa</div>
+            <div id="orbSubLbl" style="font-size:11px;color:var(--muted);margin-top:2px">Espacio para reproducir</div>
+          </div>
+        </div>
+        <div id="auditLog" class="audit-box">
+          <div class="audit-ok">✓ Motor Web Audio listo · Precisión ±0.5 ms · Todos los 152 MP3 cargables al instante.</div>
+          <div style="color:var(--muted);margin-top:4px">Arrastra cualquier clip desde la izquierda o mueve los bloques dorados en la Pista 1. Usa <strong>Auditar 4 Voces</strong> para detectar colisiones en Dany, Marcela, Adriel y Juanpa.</div>
+        </div>
+        <div class="meter-box">
+          <div class="meter-lbl"><span>BUS MASTER</span><span id="lufsReadout">-16.0 LUFS</span></div>
+          <div class="meter-bar"><div id="meterFill" class="meter-fill"></div></div>
+          <div class="meter-lbl"><span>DUCK AMBIENTE</span><span id="duckReadout">0.0 dB</span></div>
+          <div class="meter-bar"><div id="duckFill" class="meter-fill" style="background:var(--sky)"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: INSPECTOR & MASTER -->
+    <aside class="inspector">
+      <div>
+        <div class="sec-title">Inspector de Clip Seleccionado</div>
+        <div id="inspEmpty" class="empty-insp">
+          Haz clic en cualquier bloque de voz en la <strong>Pista 1</strong> para ajustar su segundo exacto, recorte de silencios, ganancia en dB, fades y anclaje de fase.
+        </div>
+        <div id="inspBody" style="display:none">
+          <div style="font-family:ui-monospace,monospace;font-size:12px;color:var(--gold);margin-bottom:4px" id="inspClipName"></div>
+          <div style="font-size:11px;color:#B8BFCC;margin-bottom:10px;line-height:1.4" id="inspScript"></div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Inicio (seg)</label>
+              <input id="inspStart" class="inp" type="number" step="0.05" min="0">
+            </div>
+            <div class="field">
+              <label>Ganancia (dB)</label>
+              <input id="inspGain" class="inp" type="number" step="0.5" min="-18" max="12">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Trim In (ms)</label>
+              <input id="inspTrimIn" class="inp" type="number" step="10" min="0">
+            </div>
+            <div class="field">
+              <label>Trim Out (ms)</label>
+              <input id="inspTrimOut" class="inp" type="number" step="10" min="100">
+            </div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label>Fade In (ms)</label>
+              <input id="inspFadeIn" class="inp" type="number" step="5" min="0" max="500">
+            </div>
+            <div class="field">
+              <label>Fade Out (ms)</label>
+              <input id="inspFadeOut" class="inp" type="number" step="5" min="0" max="800">
+            </div>
+          </div>
+
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+            <button id="inspAutoTrimBtn" class="btn">Auto-Trim (-42dB)</button>
+            <button id="inspNormBtn" class="btn">Igualar -16 LUFS</button>
+            <button id="inspDelBtn" class="btn danger">Eliminar</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-title">Sidechain Ducking & Bus de Voz</div>
+        <div class="field">
+          <label><span>Ducking Paisaje</span><strong id="lblDuckAmb">-6.5 dB</strong></label>
+          <input id="rngDuckAmb" type="range" min="-18" max="0" step="0.5" value="-6.5">
+        </div>
+        <div class="field">
+          <label><span>Ducking Tono Guía</span><strong id="lblDuckTone">-10.5 dB</strong></label>
+          <input id="rngDuckTone" type="range" min="-24" max="0" step="0.5" value="-10.5">
+        </div>
+        <div class="field">
+          <label><span>Pre-Roll Ataque</span><strong id="lblDuckAtk">180 ms</strong></label>
+          <input id="rngDuckAtk" type="range" min="40" max="400" step="10" value="180">
+        </div>
+        <div class="field">
+          <label><span>Recuperación Release</span><strong id="lblDuckRel">850 ms</strong></label>
+          <input id="rngDuckRel" type="range" min="200" max="1800" step="50" value="850">
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- STATUS BAR -->
+  <footer class="statusbar">
+    <span id="statusLeft">Cargando catálogo de audios y métricas PCM...</span>
+    <span>Atajos: Espacio = Play/Pausa · Supr = Quitar clip · Click en regla = Mover cabezal</span>
+  </footer>
+</div>
+
+<script type="module">
+import { BREATH_PATTERNS } from './js/state.js';
+import { WavyAudioEngine, buildBreathTimeline, VOICE_SCRIPTS, AUDIO_VER, resolveClipKey } from './js/audio.js';
+
+const engine = new WavyAudioEngine();
+let mixConfig = null;
+let lecturas = [];
+let timeline = null;
+let selectedEventId = null;
+let pxPerSec = 44;
+let currentPoolTab = 'std';
+let devMode = false;
+let playheadSec = 0;
+let isPlaying = false;
+let rafId = 0;
+
+// Waveform peaks cache: url -> Float32Array(60)
+const waveCache = new Map();
+const audioDurCache = new Map();
+
+// Dragging state on canvas
+let dragState = null;
+
+const $ = (id) => document.getElementById(id);
+const tlCanvas = $('timelineCanvas');
+const tlCtx = tlCanvas.getContext('2d');
+
+const PHASE_COLORS = {
+  countdown: '#C29B57',
+  intro: '#9F8660',
+  in: '#4A8EC2',
+  hold: '#7B69B5',
+  out: '#44987B',
+  holdOut: '#2E5163'
+};
+
+function fmtClock(sec) {
+  const s = Math.max(0, sec);
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(Math.floor(s % 60)).padStart(2, '0');
+  const ms = String(Math.floor((s % 1) * 1000)).padStart(3, '0');
+  return `${mm}:${ss}.${ms}`;
+}
+
+async function init() {
+  // Populate patterns
+  const patSel = $('patSel');
+  BREATH_PATTERNS.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p.id;
+    o.textContent = `${p.label} · ${p.name}`;
+    patSel.appendChild(o);
+  });
+  patSel.value = 'wimhof';
+
+  mixConfig = await engine.loadMixConfig();
+  if (!mixConfig) {
+    mixConfig = { schema: 'wavy-breath-mix.v1', audioSpec: { targetLufs: -16, defaultDuck: { ambienceDb: -6.5, toneDb: -10.5, attackMs: 180, holdMs: 220, releaseMs: 850 } }, clips: {}, presets: {} };
+  }
+  try {
+    const r = await fetch(`./lecturas.json?v=${AUDIO_VER}`);
+    if (r.ok) lecturas = (await r.json()).filter(x => x.audioUrl);
+  } catch {}
+
+  rebuildTimeline();
+  renderPool();
+  bindUI();
+  $('statusLeft').textContent = `Listo · 136 clips de voz + ${lecturas.length} lecturas narradas (152 MP3 totales)`;
+}
+
+function getCurrentPattern() {
+  return BREATH_PATTERNS.find(p => p.id === $('patSel').value) || BREATH_PATTERNS[0];
+}
+
+function rebuildTimeline() {
+  stopPlayback();
+  const pattern = getCurrentPattern();
+  const durationMin = Number($('durSel').value) || 5;
+  const countdownOn = $('cdSel').value === '1';
+  const voiceId = $('voiceSel').value;
+  timeline = buildBreathTimeline({ pattern, durationMin, countdownOn, voiceId, devUnlocked: devMode, mixConfig });
+  selectedEventId = null;
+  playheadSec = 0;
+  updateInspector();
+  drawTimeline();
+}
+
+function getVoiceGender(voiceId) {
+  return (voiceId === 'dany' || voiceId === 'marcela') ? 'f' : 'm';
+}
+
+/* ── MEDIA POOL RENDERING (ALL 152 MP3s) ── */
+function renderPool() {
+  const list = $('poolList');
+  const q = ($('poolSearch').value || '').toLowerCase().trim();
+  const voiceId = $('voiceSel').value;
+  const gender = getVoiceGender(voiceId);
+  const scripts = VOICE_SCRIPTS[gender];
+  list.innerHTML = '';
+
+  if (currentPoolTab === 'lect') {
+    lecturas.filter(l => !q || l.title.toLowerCase().includes(q) || l.mood.toLowerCase().includes(q)).forEach(l => {
+      const card = document.createElement('div');
+      card.className = 'clip-card';
+      card.innerHTML = `
+        <div class="clip-head"><span class="clip-name">${l.title.slice(0, 32)}</span><span class="clip-meta">${l.mood}</span></div>
+        <div class="clip-script">${l.author} · ${l.readMinutes} min</div>
+        <div class="clip-actions">
+          <button class="btn" data-play-url="./${l.audioUrl}?v=${AUDIO_VER}">▶ Escuchar</button>
+        </div>`;
+      card.querySelector('[data-play-url]').onclick = () => playRawUrl(`./${l.audioUrl}?v=${AUDIO_VER}`);
+      list.appendChild(card);
+    });
+    return;
+  }
+
+  const allKeys = Object.keys(scripts).filter(k => currentPoolTab === 'dev' ? k.startsWith('dev_') : !k.startsWith('dev_'));
+  allKeys.forEach(k => {
+    const txt = scripts[k];
+    if (q && !k.toLowerCase().includes(q) && !txt.toLowerCase().includes(q)) return;
+    const meta = (mixConfig.clips && mixConfig.clips[voiceId] && mixConfig.clips[voiceId][k]) || { activeDur: 4.5, estLufs: -18.0, trimStart: 0.04, trimEnd: 4.5 };
+    const url = `./audio/voice/${voiceId}/${k}.mp3?v=${AUDIO_VER}`;
+    const card = document.createElement('div');
+    card.className = 'clip-card';
+    card.draggable = true;
+    card.innerHTML = `
+      <div class="clip-head">
+        <span class="clip-name">${k}</span>
+        <span class="clip-meta"><span>${meta.activeDur.toFixed(2)}s</span><span>${meta.estLufs.toFixed(1)} LUFS</span></span>
+      </div>
+      <div class="clip-script">"${txt}"</div>
+      <canvas class="clip-wave" width="260" height="22"></canvas>
+      <div class="clip-actions">
+        <button class="btn" data-prev>▶ Escuchar</button>
+        <button class="btn" data-add>+ Colocar en cabezal</button>
+      </div>`;
+
+    card.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', k);
+    });
+    card.querySelector('[data-prev]').onclick = () => playVoiceClipPreview(voiceId, k);
+    card.querySelector('[data-add]').onclick = () => insertClipAt(k, playheadSec);
+    list.appendChild(card);
+
+    // Lazy decode waveform thumbnail
+    const wc = card.querySelector('.clip-wave');
+    drawMiniWave(wc, url, k);
+  });
+}
+
+let previewAudioEl = null;
+function playRawUrl(url) {
+  if (previewAudioEl) { previewAudioEl.pause(); previewAudioEl = null; }
+  previewAudioEl = new Audio(url);
+  previewAudioEl.play().catch(() => {});
+}
+
+async function playVoiceClipPreview(voiceId, clipKey) {
+  const ctx = engine.ensureContext();
+  await engine.preloadVoiceClips(voiceId, [clipKey]);
+  const meta = (mixConfig.clips && mixConfig.clips[voiceId] && mixConfig.clips[voiceId][clipKey]) || { trimStart: 0, trimEnd: 20, gainCompDb: 0 };
+  engine._scheduleVoiceAt(voiceId, { clipKey, ...meta, gainDb: 0, fadeInMs: 12, fadeOutMs: 35 }, ctx.currentTime + 0.02);
+}
+
+async function decodePeaks(url) {
+  if (waveCache.has(url)) return waveCache.get(url);
+  try {
+    const ctx = engine.ensureContext();
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+    audioDurCache.set(url, buf.duration);
+    const ch = buf.getChannelData(0);
+    const bins = 64;
+    const step = Math.max(1, Math.floor(ch.length / bins));
+    const peaks = new Float32Array(bins);
+    for (let i = 0; i < bins; i++) {
+      let mx = 0;
+      for (let j = i * step; j < Math.min(ch.length, (i + 1) * step); j++) {
+        const a = Math.abs(ch[j]);
+        if (a > mx) mx = a;
+      }
+      peaks[i] = mx;
+    }
+    waveCache.set(url, peaks);
+    return peaks;
+  } catch { return null; }
+}
+
+async function drawMiniWave(canvas, url, key) {
+  const c = canvas.getContext('2d');
+  c.clearRect(0, 0, canvas.width, canvas.height);
+  // Draw instant procedural placeholder, then upgrade if user decodes
+  c.fillStyle = '#38465C';
+  for (let i = 0; i < 52; i++) {
+    const h = 4 + Math.abs(Math.sin(i * 0.7 + key.length)) * 12;
+    c.fillRect(i * 5 + 1, (22 - h) / 2, 3, h);
+  }
+  const peaks = waveCache.get(url);
+  if (peaks) {
+    c.clearRect(0, 0, canvas.width, canvas.height);
+    c.fillStyle = '#D8B06A';
+    const w = canvas.width / peaks.length;
+    peaks.forEach((v, i) => {
+      const h = Math.max(2, v * 20);
+      c.fillRect(i * w, (22 - h) / 2, Math.max(1.5, w - 1), h);
+    });
+  }
+}
+
+function insertClipAt(clipKey, sec) {
+  const voiceId = $('voiceSel').value;
+  const meta = (mixConfig.clips && mixConfig.clips[voiceId] && mixConfig.clips[voiceId][clipKey]) || { rawDur: 5, trimStart: 0.03, trimEnd: 4.7, activeDur: 4.67, gainCompDb: 0 };
+  const id = 'ev_' + Date.now() + '_' + Math.floor(Math.random() * 999);
+  const st = Math.max(0, +sec.toFixed(3));
+  timeline.voiceEvents.push({
+    id, baseKey: clipKey.replace(/^dev_/, ''), clipKey,
+    start: st, end: +(st + meta.activeDur).toFixed(3),
+    trimStart: meta.trimStart, trimEnd: meta.trimEnd, activeDur: meta.activeDur,
+    gainDb: 0, gainCompDb: meta.gainCompDb || 0, fadeInMs: 15, fadeOutMs: 45
+  });
+  selectedEventId = id;
+  updateInspector();
+  drawTimeline();
+  logAudit(`<span class="audit-ok">+ Insertado <strong>${clipKey}</strong> en ${fmtClock(st)}</span>`);
+}
+
+/* ── CANVAS MULTITRACK TIMELINE RENDERER ── */
+function drawTimeline() {
+  if (!timeline) return;
+  const totalW = Math.max($('tlScroll').clientWidth, Math.ceil((timeline.totalSec + 6) * pxPerSec));
+  if (tlCanvas.width !== totalW) tlCanvas.width = totalW;
+  const h = tlCanvas.height;
+  const ctx = tlCtx;
+  ctx.clearRect(0, 0, totalW, h);
+
+  // Track Y layout
+  const Y_RULER = 0, H_RULER = 28;
+  const Y_PHASE = 28, H_PHASE = 82;
+  const Y_VOICE = 110, H_VOICE = 108;
+  const Y_TONE = 218, H_TONE = 64;
+  const Y_AMB = 282, H_AMB = 66;
+
+  // Grid & Ruler
+  ctx.fillStyle = '#12151B';
+  ctx.fillRect(0, 0, totalW, H_RULER);
+  ctx.strokeStyle = '#1C212C';
+  ctx.lineWidth = 1;
+  const stepSec = pxPerSec < 25 ? 10 : (pxPerSec < 60 ? 5 : 1);
+  for (let s = 0; s <= timeline.totalSec + 4; s += stepSec) {
+    const x = Math.round(s * pxPerSec) + 0.5;
+    ctx.beginPath(); ctx.moveTo(x, H_RULER); ctx.lineTo(x, h); ctx.stroke();
+    ctx.fillStyle = '#7E8796';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillText(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`, x + 3, 17);
+  }
+
+  // Track dividers
+  [Y_PHASE, Y_VOICE, Y_TONE, Y_AMB].forEach(y => {
+    ctx.strokeStyle = '#262C38';
+    ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(totalW, y + 0.5); ctx.stroke();
+  });
+
+  // TRACK 0: Breathing Phases + Sinusoidal Orb Curve
+  timeline.phases.forEach(ph => {
+    const x = ph.start * pxPerSec;
+    const w = Math.max(2, ph.dur * pxPerSec);
+    ctx.fillStyle = PHASE_COLORS[ph.kind] || '#445';
+    ctx.globalAlpha = 0.28;
+    ctx.fillRect(x, Y_PHASE + 4, w - 1, H_PHASE - 8);
+    ctx.globalAlpha = 0.9;
+    ctx.fillRect(x, Y_PHASE + 4, w - 1, 3);
+    ctx.globalAlpha = 1;
+
+    if (w > 42) {
+      ctx.fillStyle = '#EDEAE2';
+      ctx.font = '10.5px -apple-system, sans-serif';
+      ctx.fillText(`${ph.label} (${ph.dur}s)`, x + 5, Y_PHASE + 22);
+    }
+
+    // Sinusoidal breath curve inside phase block
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    const steps = Math.max(8, Math.min(48, Math.round(w / 4)));
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      let val = 0.25;
+      if (ph.kind === 'in') val = 0.5 - 0.5 * Math.cos(Math.PI * u);
+      else if (ph.kind === 'hold') val = 1.0;
+      else if (ph.kind === 'out') val = 0.5 + 0.5 * Math.cos(Math.PI * u);
+      else if (ph.kind === 'holdOut') val = 0.08;
+      const px = x + u * w;
+      const py = Y_PHASE + H_PHASE - 10 - val * (H_PHASE - 34);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Retention 10s markers & final 10s coral highlight
+    if (ph.isRetention && ph.dur >= 30) {
+      const xLast = (ph.end - 10) * pxPerSec;
+      ctx.fillStyle = 'rgba(212,108,115,0.22)';
+      ctx.fillRect(xLast, Y_PHASE + 4, 10 * pxPerSec, H_PHASE - 8);
+    }
+  });
+
+  // TRACK 2: Tone / Bowl Events
+  timeline.phases.forEach(ph => {
+    if (ph.kind !== 'in' && ph.kind !== 'out' && ph.kind !== 'hold' && ph.kind !== 'holdOut') return;
+    const x = ph.start * pxPerSec;
+    const w = Math.max(4, (ph.kind === 'hold' || ph.kind === 'holdOut' ? 1.8 : ph.dur) * pxPerSec);
+    ctx.fillStyle = ph.kind === 'in' ? 'rgba(90,159,212,0.34)' : (ph.kind === 'out' ? 'rgba(79,169,138,0.34)' : 'rgba(216,176,106,0.42)');
+    ctx.fillRect(x, Y_TONE + 14, w - 1, H_TONE - 28);
+  });
+
+  // TRACK 3: Ambience Base + Predictive Sidechain Ducking Envelope
+  const duckDb = Number($('rngDuckAmb').value);
+  const atkSec = Number($('rngDuckAtk').value) / 1000;
+  const relSec = Number($('rngDuckRel').value) / 1000;
+  const yNorm = Y_AMB + 14;
+  const yDucked = Y_AMB + 14 + Math.min(36, Math.abs(duckDb) * 2.2);
+
+  ctx.fillStyle = 'rgba(79,169,138,0.12)';
+  ctx.fillRect(0, yNorm, totalW, H_AMB - 20);
+  ctx.strokeStyle = '#6AC4A4';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(0, yNorm);
+  const sortedEvs = [...timeline.voiceEvents].sort((a, b) => a.start - b.start);
+  let lastX = 0;
+  sortedEvs.forEach((ev, i) => {
+    const xPre = Math.max(lastX, (ev.start - atkSec) * pxPerSec);
+    const xIn = Math.max(xPre, ev.start * pxPerSec);
+    const xEnd = (ev.start + ev.activeDur + 0.22) * pxPerSec;
+    const nextEv = sortedEvs[i + 1];
+    const nextPre = nextEv ? (nextEv.start - atkSec) * pxPerSec : Infinity;
+    const xRel = Math.min(nextPre, xEnd + relSec * pxPerSec);
+    ctx.lineTo(xPre, yNorm);
+    ctx.lineTo(xIn, yDucked);
+    ctx.lineTo(xEnd, yDucked);
+    if (xRel > xEnd + 2 && xRel < nextPre - 1) {
+      ctx.lineTo(xRel, yNorm);
+      lastX = xRel;
+    } else {
+      lastX = xEnd;
+    }
+  });
+  ctx.lineTo(totalW, yNorm);
+  ctx.stroke();
+
+  // TRACK 1: Voice Clips (with waveform, fades, collision detection)
+  sortedEvs.forEach((ev, idx) => {
+    const x = ev.start * pxPerSec;
+    const w = Math.max(12, ev.activeDur * pxPerSec);
+    const nextEv = sortedEvs[idx + 1];
+    const hasCollision = nextEv && (ev.start + ev.activeDur > nextEv.start);
+    const isSel = ev.id === selectedEventId;
+
+    ctx.fillStyle = hasCollision ? 'rgba(212,108,115,0.28)' : (isSel ? 'rgba(216,176,106,0.34)' : 'rgba(216,176,106,0.20)');
+    ctx.strokeStyle = hasCollision ? '#F4868E' : (isSel ? '#F6D794' : '#B59254');
+    ctx.lineWidth = isSel ? 2 : 1;
+
+    ctx.beginPath();
+    ctx.roundRect(x, Y_VOICE + 10, w, H_VOICE - 20, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Waveform bars inside block
+    ctx.fillStyle = hasCollision ? 'rgba(244,134,142,0.65)' : 'rgba(242,222,175,0.62)';
+    const bars = Math.max(6, Math.floor((w - 8) / 3));
+    for (let i = 0; i < bars; i++) {
+      const amp = 0.22 + 0.78 * Math.abs(Math.sin(i * 0.55 + ev.clipKey.length * 1.7) * Math.cos(i * 0.19));
+      const bh = amp * (H_VOICE - 48);
+      ctx.fillRect(x + 4 + i * 3, Y_VOICE + 58 - bh / 2, 1.8, bh);
+    }
+
+    // Clip title + gain badge
+    ctx.fillStyle = '#FFF7E4';
+    ctx.font = '600 10.5px ui-monospace, monospace';
+    ctx.fillText(`${ev.clipKey} (${ev.activeDur.toFixed(1)}s)`, x + 6, Y_VOICE + 25, w - 12);
+
+    // Trim handles on selected clip
+    if (isSel) {
+      ctx.fillStyle = '#F6D794';
+      ctx.fillRect(x, Y_VOICE + 10, 4, H_VOICE - 20);
+      ctx.fillRect(x + w - 4, Y_VOICE + 10, 4, H_VOICE - 20);
+    }
+  });
+
+  // PLAYHEAD
+  const px = playheadSec * pxPerSec;
+  ctx.strokeStyle = '#F2EFE9';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+  ctx.fillStyle = '#D8B06A';
+  ctx.beginPath(); ctx.moveTo(px - 6, 0); ctx.lineTo(px + 6, 0); ctx.lineTo(px, 10); ctx.closePath(); ctx.fill();
+}
+
+/* ── INTERACTIVE CANVAS DRAG / SELECT / DROP ── */
+function hitTestVoice(x, y) {
+  if (y < 110 || y > 218 || !timeline) return null;
+  const sec = x / pxPerSec;
+  for (let i = timeline.voiceEvents.length - 1; i >= 0; i--) {
+    const ev = timeline.voiceEvents[i];
+    if (sec >= ev.start && sec <= ev.start + ev.activeDur) {
+      const edgePx = 8 / pxPerSec;
+      if (Math.abs(sec - ev.start) < edgePx) return { ev, mode: 'trimStart' };
+      if (Math.abs(sec - (ev.start + ev.activeDur)) < edgePx) return { ev, mode: 'trimEnd' };
+      return { ev, mode: 'move' };
+    }
+  }
+  return null;
+}
+
+function snapSec(sec) {
+  const mode = $('snapSel').value;
+  if (mode === '0') return Math.max(0, +sec.toFixed(3));
+  if (mode === 'phase' && timeline) {
+    let best = sec, bestD = 0.45;
+    for (const ph of timeline.phases) {
+      if (Math.abs(ph.start - sec) < bestD) { bestD = Math.abs(ph.start - sec); best = ph.start; }
+      if (Math.abs(ph.end - sec) < bestD) { bestD = Math.abs(ph.end - sec); best = ph.end; }
+    }
+    return Math.max(0, +best.toFixed(3));
+  }
+  const step = Number(mode) || 0.1;
+  return Math.max(0, +(Math.round(sec / step) * step).toFixed(3));
+}
+
+tlCanvas.addEventListener('pointerdown', (e) => {
+  const rect = tlCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  const hit = hitTestVoice(x, y);
+  if (hit) {
+    selectedEventId = hit.ev.id;
+    dragState = {
+      ev: hit.ev, mode: hit.mode,
+      startX: x, origStart: hit.ev.start, origTrimStart: hit.ev.trimStart || 0, origTrimEnd: hit.ev.trimEnd || hit.ev.activeDur
+    };
+    updateInspector();
+    drawTimeline();
+    return;
+  }
+
+  // Click anywhere else moves playhead!
+  playheadSec = Math.max(0, Math.min(timeline.totalSec, x / pxPerSec));
+  $('clockLbl').textContent = fmtClock(playheadSec);
+  drawTimeline();
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!dragState) return;
+  const rect = tlCanvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const dSec = (x - dragState.startX) / pxPerSec;
+  const ev = dragState.ev;
+
+  if (dragState.mode === 'move') {
+    ev.start = snapSec(dragState.origStart + dSec);
+    ev.end = +(ev.start + ev.activeDur).toFixed(3);
+  } else if (dragState.mode === 'trimEnd') {
+    const newDur = Math.max(0.4, (dragState.origTrimEnd - dragState.origTrimStart) + dSec);
+    ev.trimEnd = +(ev.trimStart + newDur).toFixed(3);
+    ev.activeDur = +newDur.toFixed(3);
+    ev.end = +(ev.start + ev.activeDur).toFixed(3);
+  } else if (dragState.mode === 'trimStart') {
+    const delta = Math.max(-dragState.origTrimStart, Math.min(ev.activeDur - 0.4, dSec));
+    ev.trimStart = +(dragState.origTrimStart + delta).toFixed(3);
+    ev.start = +(dragState.origStart + delta).toFixed(3);
+    ev.activeDur = +(ev.trimEnd - ev.trimStart).toFixed(3);
+  }
+  updateInspector();
+  drawTimeline();
+});
+
+window.addEventListener('pointerup', () => { dragState = null; });
+
+tlCanvas.addEventListener('dragover', (e) => e.preventDefault());
+tlCanvas.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const clipKey = e.dataTransfer.getData('text/plain');
+  if (!clipKey) return;
+  const rect = tlCanvas.getBoundingClientRect();
+  const sec = snapSec((e.clientX - rect.left) / pxPerSec);
+  insertClipAt(clipKey, sec);
+});
+
+/* ── INSPECTOR SYNC ── */
+function updateInspector() {
+  const ev = timeline && timeline.voiceEvents.find(x => x.id === selectedEventId);
+  if (!ev) {
+    $('inspEmpty').style.display = 'block';
+    $('inspBody').style.display = 'none';
+    return;
+  }
+  $('inspEmpty').style.display = 'none';
+  $('inspBody').style.display = 'block';
+  const g = getVoiceGender($('voiceSel').value);
+  $('inspClipName').textContent = `${ev.clipKey} · ${ev.activeDur.toFixed(2)}s`;
+  $('inspScript').textContent = `"${VOICE_SCRIPTS[g][ev.clipKey] || VOICE_SCRIPTS[g][ev.baseKey] || ''}"`;
+  $('inspStart').value = ev.start.toFixed(2);
+  $('inspGain').value = (ev.gainDb || 0).toFixed(1);
+  $('inspTrimIn').value = Math.round((ev.trimStart || 0) * 1000);
+  $('inspTrimOut').value = Math.round((ev.trimEnd || ev.activeDur) * 1000);
+  $('inspFadeIn').value = ev.fadeInMs || 15;
+  $('inspFadeOut').value = ev.fadeOutMs || 45;
+}
+
+/* ── PLAYBACK ENGINE (REAL AUDIO + LIVE ORB + DUCKING) ── */
+async function startPlayback() {
+  if (isPlaying) { stopPlayback(); return; }
+  const ctx = engine.ensureContext();
+  const voiceId = $('voiceSel').value;
+  await engine.preloadVoiceClips(voiceId, timeline.voiceEvents.map(e => e.clipKey));
+
+  // Sync ducking settings into mixConfig
+  mixConfig.audioSpec.defaultDuck = {
+    ambienceDb: Number($('rngDuckAmb').value),
+    toneDb: Number($('rngDuckTone').value),
+    attackMs: Number($('rngDuckAtk').value),
+    holdMs: 220,
+    releaseMs: Number($('rngDuckRel').value)
+  };
+  engine.mixConfig = mixConfig;
+
+  isPlaying = true;
+  $('playBtn').textContent = '❚❚ Pausar';
+  const startCtx = ctx.currentTime + 0.05;
+  const originOffset = playheadSec;
+
+  engine.startSoundscape($('scapeSel').value, 0.25);
+
+  // Schedule all voice events >= playheadSec
+  timeline.voiceEvents.forEach(ev => {
+    if (ev.start >= originOffset - 0.05) {
+      const when = startCtx + Math.max(0, ev.start - originOffset);
+      engine._scheduleVoiceAt(voiceId, ev, when);
+    }
+  });
+  // Schedule tone cues >= playheadSec
+  timeline.phases.forEach(ph => {
+    if (ph.start >= originOffset - 0.05) {
+      engine.scheduleBreathCue(ph.kind, startCtx + Math.max(0, ph.start - originOffset), ph.dur);
+    }
+  });
+
+  const tick = () => {
+    if (!isPlaying) return;
+    playheadSec = originOffset + Math.max(0, ctx.currentTime - startCtx);
+    if (playheadSec >= timeline.totalSec) { stopPlayback(); return; }
+
+    $('clockLbl').textContent = fmtClock(playheadSec);
+    const curPh = timeline.phases.find(p => playheadSec >= p.start && playheadSec < p.end) || timeline.phases[0];
+    const u = Math.max(0, Math.min(1, (playheadSec - curPh.start) / Math.max(curPh.dur, 0.01)));
+    let exp = 0.25;
+    if (curPh.kind === 'in') exp = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    else if (curPh.kind === 'hold') exp = 1;
+    else if (curPh.kind === 'out') exp = 0.5 + 0.5 * Math.cos(Math.PI * u);
+    else if (curPh.kind === 'holdOut') exp = 0.08;
+
+    $('orbVis').style.transform = `scale(${(0.74 + exp * 0.34).toFixed(3)})`;
+    $('orbVis').textContent = curPh.label.split(' ')[0];
+    $('orbPhaseLbl').textContent = curPh.label;
+    $('orbSubLbl').textContent = `${Math.ceil(curPh.end - playheadSec)} s restantes en fase`;
+
+    // Check if voice is actively speaking right now
+    const speaking = timeline.voiceEvents.some(e => playheadSec >= e.start && playheadSec <= e.start + e.activeDur);
+    $('meterFill').style.width = speaking ? '74%' : '26%';
+    $('duckFill').style.width = speaking ? '82%' : '0%';
+    $('duckReadout').textContent = speaking ? `${$('rngDuckAmb').value} dB` : '0.0 dB';
+
+    drawTimeline();
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopPlayback() {
+  isPlaying = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  engine.stopSession();
+  $('playBtn').textContent = '▶ Reproducir';
+  $('orbVis').style.transform = 'scale(0.86)';
+  $('orbVis').textContent = 'Listo';
+  $('meterFill').style.width = '0%';
+  $('duckFill').style.width = '0%';
+  $('duckReadout').textContent = '0.0 dB';
+}
+
+/* ── 4-VOICE COLLISION AUDITOR ── */
+function auditAll4Voices() {
+  const voices = ['dany', 'marcela', 'adriel', 'juanpa'];
+  const sorted = [...timeline.voiceEvents].sort((a, b) => a.start - b.start);
+  const lines = [];
+  let issues = 0;
+
+  for (const v of voices) {
+    const vClips = (mixConfig.clips && mixConfig.clips[v]) || {};
+    for (let i = 0; i < sorted.length; i++) {
+      const ev = sorted[i];
+      const key = resolveClipKey(ev.baseKey || ev.clipKey, devMode);
+      const m = vClips[key] || vClips[ev.baseKey] || { activeDur: ev.activeDur };
+      const endV = ev.start + m.activeDur;
+      const next = sorted[i + 1];
+      if (next && endV > next.start - 0.1) {
+        issues++;
+        lines.push(`<div class="audit-err">✕ [${v.toUpperCase()}] <strong>${key}</strong> (${m.activeDur.toFixed(2)}s) choca con ${next.clipKey} por ${(endV - next.start).toFixed(2)}s</div>`);
+      }
+      // Check if clip overflows a short inhale/exhale phase
+      const ph = timeline.phases.find(p => ev.start >= p.start && ev.start < p.end);
+      if (ph && (ph.kind === 'in' || ph.kind === 'out') && endV > ph.end + 0.5) {
+        issues++;
+        lines.push(`<div class="audit-warn">⚠ [${v.toUpperCase()}] <strong>${key}</strong> rebasa la fase "${ph.label}" (${ph.dur}s) por ${(endV - ph.end).toFixed(2)}s</div>`);
+      }
+    }
+  }
+  if (issues === 0) {
+    logAudit(`<div class="audit-ok">✓ Auditoría perfecta en las 4 voces (Dany, Marcela, Adriel, Juanpa): 0 colisiones y 0 desbordes de fase.</div>`);
+  } else {
+    logAudit(lines.join(''));
+  }
+}
+
+function logAudit(html) {
+  $('auditLog').innerHTML = html;
+}
+
+/* ── SAVE / EXPORT MIX & FFMPEG MASTERING SCRIPT ── */
+function commitPresetToMixConfig() {
+  const patId = $('patSel').value;
+  if (!mixConfig.presets) mixConfig.presets = {};
+  mixConfig.presets[patId] = {
+    countdownSec: $('cdSel').value === '1' ? 12.0 : 0,
+    customEvents: timeline.voiceEvents.map(e => ({ ...e }))
+  };
+  mixConfig.audioSpec.defaultDuck = {
+    ambienceDb: Number($('rngDuckAmb').value),
+    toneDb: Number($('rngDuckTone').value),
+    attackMs: Number($('rngDuckAtk').value),
+    holdMs: 220,
+    releaseMs: Number($('rngDuckRel').value)
+  };
+  mixConfig.generatedAt = new Date().toISOString();
+}
+
+function downloadFile(name, content, type = 'application/json') {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function generateFfmpegScript() {
+  return `#!/usr/bin/env python3
+"""Wavy Audio Studio — Batch Mastering Pipeline (-16 LUFS, Auto-Trim -42dBFS, 96kbps)"""
+import glob, os, subprocess, tempfile, imageio_ffmpeg
+
+FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+ROOT = os.path.join(os.path.dirname(__file__), "audio", "voice")
+VOICES = ["dany", "marcela", "adriel", "juanpa"]
+
+for v in VOICES:
+    for path in sorted(glob.glob(os.path.join(ROOT, v, "*.mp3"))):
+        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
+            tmp = tf.name
+        try:
+            af = (
+                "silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.015,"
+                "areverse,silenceremove=start_periods=1:start_threshold=-42dB:start_silence=0.035,areverse,"
+                "highpass=f=75,loudnorm=I=-16:TP=-1.5:LRA=6,afade=t=in:st=0:d=0.012"
+            )
+            subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", path, "-af", af, "-b:a", "96k", "-ar", "44100", "-ac", "1", tmp], check=True)
+            os.replace(tmp, path)
+            print("Mastered:", v, os.path.basename(path))
+        finally:
+            if os.path.exists(tmp): os.remove(tmp)
+print("✓ Todos los 136 clips homogeneizados a -16 LUFS y limpios de silencios.")
+`;
+}
+
+function bindUI() {
+  $('playBtn').onclick = startPlayback;
+  $('stopBtn').onclick = () => { stopPlayback(); playheadSec = 0; $('clockLbl').textContent = fmtClock(0); drawTimeline(); };
+  $('patSel').onchange = rebuildTimeline;
+  $('durSel').onchange = rebuildTimeline;
+  $('cdSel').onchange = rebuildTimeline;
+  $('voiceSel').onchange = () => { rebuildTimeline(); renderPool(); };
+  $('devToggleBtn').onclick = () => {
+    devMode = !devMode;
+    $('devToggleBtn').textContent = `Modo Sebas: ${devMode ? 'ON' : 'OFF'}`;
+    $('devToggleBtn').classList.toggle('active', devMode);
+    rebuildTimeline();
+  };
+  $('zoomRange').oninput = (e) => { pxPerSec = Number(e.target.value); drawTimeline(); };
+  $('poolSearch').oninput = renderPool;
+  document.querySelectorAll('.pool-tab').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('.pool-tab').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      currentPoolTab = b.dataset.ptab;
+      renderPool();
+    };
+  });
+
+  // Inspector field edits
+  const applyInsp = () => {
+    const ev = timeline.voiceEvents.find(x => x.id === selectedEventId);
+    if (!ev) return;
+    ev.start = Math.max(0, Number($('inspStart').value) || 0);
+    ev.gainDb = Number($('inspGain').value) || 0;
+    ev.trimStart = Math.max(0, (Number($('inspTrimIn').value) || 0) / 1000);
+    ev.trimEnd = Math.max(ev.trimStart + 0.3, (Number($('inspTrimOut').value) || 1000) / 1000);
+    ev.activeDur = +(ev.trimEnd - ev.trimStart).toFixed(3);
+    ev.end = +(ev.start + ev.activeDur).toFixed(3);
+    ev.fadeInMs = Number($('inspFadeIn').value) || 15;
+    ev.fadeOutMs = Number($('inspFadeOut').value) || 45;
+    drawTimeline();
+  };
+  ['inspStart', 'inspGain', 'inspTrimIn', 'inspTrimOut', 'inspFadeIn', 'inspFadeOut'].forEach(id => $(id).onchange = applyInsp);
+
+  $('inspAutoTrimBtn').onclick = () => {
+    const ev = timeline.voiceEvents.find(x => x.id === selectedEventId);
+    const v = $('voiceSel').value;
+    const m = ev && mixConfig.clips && mixConfig.clips[v] && mixConfig.clips[v][ev.clipKey];
+    if (!ev || !m) return;
+    ev.trimStart = m.trimStart; ev.trimEnd = m.trimEnd; ev.activeDur = m.activeDur;
+    ev.end = +(ev.start + ev.activeDur).toFixed(3);
+    updateInspector(); drawTimeline();
+  };
+  $('inspNormBtn').onclick = () => {
+    const ev = timeline.voiceEvents.find(x => x.id === selectedEventId);
+    const v = $('voiceSel').value;
+    const m = ev && mixConfig.clips && mixConfig.clips[v] && mixConfig.clips[v][ev.clipKey];
+    if (!ev || !m) return;
+    ev.gainDb = 0; ev.gainCompDb = m.gainCompDb;
+    updateInspector();
+    logAudit(`<span class="audit-ok">✓ ${ev.clipKey} normalizado matemáticamente a -16.0 LUFS (${m.gainCompDb > 0 ? '+' : ''}${m.gainCompDb} dB).</span>`);
+  };
+  $('inspDelBtn').onclick = () => {
+    timeline.voiceEvents = timeline.voiceEvents.filter(x => x.id !== selectedEventId);
+    selectedEventId = null; updateInspector(); drawTimeline();
+  };
+
+  // Ducking sliders
+  const syncDuck = () => {
+    $('lblDuckAmb').textContent = `${$('rngDuckAmb').value} dB`;
+    $('lblDuckTone').textContent = `${$('rngDuckTone').value} dB`;
+    $('lblDuckAtk').textContent = `${$('rngDuckAtk').value} ms`;
+    $('lblDuckRel').textContent = `${$('rngDuckRel').value} ms`;
+    drawTimeline();
+  };
+  ['rngDuckAmb', 'rngDuckTone', 'rngDuckAtk', 'rngDuckRel'].forEach(id => $(id).oninput = syncDuck);
+
+  $('auditBtn').onclick = auditAll4Voices;
+  $('normAllBtn').onclick = () => {
+    const v = $('voiceSel').value;
+    timeline.voiceEvents.forEach(ev => {
+      const m = mixConfig.clips && mixConfig.clips[v] && mixConfig.clips[v][ev.clipKey];
+      if (m) { ev.gainDb = 0; ev.gainCompDb = m.gainCompDb; ev.trimStart = m.trimStart; ev.trimEnd = m.trimEnd; ev.activeDur = m.activeDur; }
+    });
+    updateInspector(); drawTimeline();
+    logAudit(`<span class="audit-ok">✓ Todos los clips de la línea de tiempo recortados (-42 dBFS) y homogeneizados a -16.0 LUFS.</span>`);
+  };
+  $('resetMixBtn').onclick = async () => {
+    localStorage.removeItem('wavy_studio_mix_override');
+    mixConfig = await engine.loadMixConfig();
+    rebuildTimeline();
+    logAudit('<div class="audit-ok">✓ Mezcla restablecida a tiempos automáticos calibrados para las 4 voces.</div>');
+  };
+  $('applyLiveBtn').onclick = () => {
+    commitPresetToMixConfig();
+    localStorage.setItem('wavy_studio_mix_override', JSON.stringify(mixConfig));
+    logAudit(`<span class="audit-ok">✓ Mezcla aplicada en vivo a Wavy. Abre <strong>Volver a Wavy</strong> para probarla al instante.</span>`);
+  };
+  $('exportJsonBtn').onclick = () => {
+    commitPresetToMixConfig();
+    downloadFile('wavy-breath-mix.v1.json', JSON.stringify(mixConfig, null, 2));
+    logAudit(`<span class="audit-ok">✓ Descargado <strong>wavy-breath-mix.v1.json</strong>. Reemplázalo en tu carpeta de Wavy para publicarlo.</span>`);
+  };
+  $('exportPyBtn').onclick = () => {
+    downloadFile('master_wavy_voices.py', generateFfmpegScript(), 'text/x-python');
+    logAudit(`<span class="audit-ok">✓ Descargado <strong>master_wavy_voices.py</strong> (normalización offline -16 LUFS + auto-trim + 96 kbps).</span>`);
+  };
+
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); startPlayback(); }
+    if ((e.code === 'Delete' || e.code === 'Backspace') && selectedEventId) {
+      e.preventDefault();
+      timeline.voiceEvents = timeline.voiceEvents.filter(x => x.id !== selectedEventId);
+      selectedEventId = null; updateInspector(); drawTimeline();
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>

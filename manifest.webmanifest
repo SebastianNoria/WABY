@@ -1,0 +1,11 @@
+{
+  "name": "Wavy · Calma, Constancia y Claridad",
+  "short_name": "Wavy",
+  "description": "Bienestar cotidiano, respiración guiada y constancia orgánica de 90 días.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F4EE",
+  "theme_color": "#F7F4EE",
+  "lang": "es"
+}
