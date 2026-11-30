@@ -1274,11 +1274,12 @@ async function ensureLecturasLoaded() {
 
 const TOPIC_FILTERS = {
   'Todos': () => true,
-  'Con audio (16)': (l) => !!l.audioUrl,
+  'Con audio (25)': (l) => !!l.audioUrl,
+  'Filosofía': (l) => l.mood === 'Filosofía',
+  'Religión': (l) => l.mood === 'Religión',
   'Atención': (l) => ['Enfoque', 'Claridad', 'Presencia', 'Tiempo', 'Quietud'].includes(l.mood),
   'Emociones': (l) => ['Ira', 'Vacío', 'Ambivalencia', 'Impulso', 'Inquietud', 'Sensibilidad', 'Agotamiento', 'Autoestima', 'Energía'].includes(l.mood),
-  'Vínculos': (l) => ['Ternura', 'Compasión', 'Vulnerabilidad', 'Desconexión', 'Nostalgia', 'Plenitud', 'Gratitud', 'Alivio', 'Asombro'].includes(l.mood),
-  'Religión': (l) => l.mood === 'Religión',
+  'Vínculos': (l) => ['Ternura', 'Compasión', 'Vulnerabilidad', 'Desconexión', 'Nostalgia', 'Plenitud', 'Gratitud', 'Alivio', 'Asombro', 'Descanso'].includes(l.mood),
   'Sabiduría China': (l) => l.mood === 'Sabiduría China'
 };
 
@@ -2789,5 +2790,5 @@ setInterval(updateLive24hClock, 1000);
 updateLive24hClock();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=42').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=43').catch(() => {});
 }

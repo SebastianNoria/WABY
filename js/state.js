@@ -401,13 +401,15 @@ export const CALISTHENICS_PLAN = [
 
 /* ── BREATHING, SOUNDSCAPES, VOICES, MUSIC & 12 SEAL PALETTES ── */
 export const BREATH_PATTERNS = [
-  { id: '4-6',     label: 'Calma 4·6',      name: 'Regulación vagal',  kind: 'standard', inh: 4, hold: 0, exh: 6, holdOut: 0, desc: 'Alarga la exhalación para estimular el nervio vago.' },
-  { id: '4-2-8',   label: 'Freno 4·2·8',    name: 'Pausa de impulso',  kind: 'standard', inh: 4, hold: 2, exh: 8, holdOut: 0, desc: 'Corta impulsos agudos, rumiación y taquicardia.' },
-  { id: 'sigh',    label: 'Suspiro 2+1·6',  name: 'Doble inhalación',  kind: 'sigh',     inh: 3, hold: 0, exh: 6, holdOut: 0, desc: 'Doble inhalación nasal (Stanford) para alivio rápido.' },
-  { id: '4-4-4-4', label: 'Cuadrada 4·4·4', name: 'Enfoque sereno',    kind: 'standard', inh: 4, hold: 4, exh: 4, holdOut: 4, desc: 'Centra atención ejecutiva ante estrés o enojo.' },
-  { id: '4-7-8',   label: 'Dormir 4·7-8',   name: 'Descanso nocturno', kind: 'standard', inh: 4, hold: 7, exh: 8, holdOut: 0, desc: 'Induce reposo nocturno profundo.' },
-  { id: 'wake',    label: 'Amanecer',       name: 'Energía matutina',  kind: 'wake',     desc: '2 rondas energizantes + retención suave de 10 s.' },
-  { id: 'wimhof',  label: 'Wim Hof',        name: '3 rondas guiadas',  kind: 'wimhof',   desc: '3 rondas guiadas + retención libre (toca el mar para recuperar antes).' }
+  { id: '5.5-5.5', label: '5.5 · 5.5',     name: 'Resonancia HRV · Mañana',  kind: 'standard', inh: 5.5, hold: 0, exh: 5.5, holdOut: 0, desc: 'Resonancia HRV (5.5 rpm): despierta la mente sin picos de adrenalina, eleva GABA y calma la inflamación.' },
+  { id: '4-6',     label: '4 · 6',         name: 'Regulación vagal',         kind: 'standard', inh: 4,   hold: 0, exh: 6,   holdOut: 0, desc: 'Alarga la exhalación para estimular el nervio vago y bajar el pulso.' },
+  { id: '4-2-8',   label: '4 · 2 · 8',     name: 'Pausa de impulso',         kind: 'standard', inh: 4,   hold: 2, exh: 8,   holdOut: 0, desc: 'Corta impulsos agudos, craving y taquicardia devolviendo mando prefrontal.' },
+  { id: 'sigh',    label: '2+1 · 6',       name: 'Suspiro fisiológico',      kind: 'sigh',     inh: 3,   hold: 0, exh: 6,   holdOut: 0, desc: 'Doble inhalación nasal (Stanford) y exhalación larga para descargar estrés laboral.' },
+  { id: '4-4-4-4', label: '4 · 4 · 4 · 4', name: 'Enfoque sereno',           kind: 'standard', inh: 4,   hold: 4, exh: 4,   holdOut: 4, desc: 'Cuatro tiempos iguales para centrar atención ejecutiva ante estrés o enojo.' },
+  { id: '4-7-8',   label: '4 · 7 · 8',     name: 'Sueño profundo',           kind: 'standard', inh: 4,   hold: 7, exh: 8,   holdOut: 0, desc: 'Induce reposo nocturno profundo y desacelera el sistema nervioso.' },
+  { id: 'bhramari',label: '4 · 7',         name: 'Zumbido vagal nocturno',   kind: 'bhramari', inh: 4,   hold: 0, exh: 7,   holdOut: 0, desc: 'Inhala 4 s por nariz y exhala 7 s con un zumbido suave «mmm» a boca cerrada para apagar rumiación.' },
+  { id: 'wake',    label: '25 × 2',        name: 'Energía matutina',         kind: 'wake',     desc: '2 rondas energizantes de 25 respiraciones + sostén suave de 10 s.' },
+  { id: 'wimhof',  label: '30 × 3',        name: '3 rondas y retención',     kind: 'wimhof',   desc: '3 rondas de 30 respiraciones + retención en silencio (dopamina y claridad limpia en la mañana).' }
 ];
 
 export const SOUNDSCAPES = [

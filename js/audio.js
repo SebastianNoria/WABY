@@ -8,16 +8,39 @@
    - Tactile hold-to-inhale mode + Wim Hof Early-Tap Recovery Escape
    ============================================================================ */
 
-export const AUDIO_VER = '42';
+export const AUDIO_VER = '43';
 
 export const DEV_SEBAS_CLIPS = new Set([
-  'countdown_10s', 'impulse_start', 'sleep_start', 'wh_r1', 'wh_40', 'wh_last10'
+  'countdown_10s', 'impulse_start', 'sleep_start', 'wh_r1', 'wh_40', 'wh_last10',
+  'welcome_calm', 'welcome_impulse', 'welcome_sleep', 'welcome_wimhof',
+  'calm_early', 'calm_mid', 'calm_late', 'session_done',
+  'impulse_peak', 'impulse_done', 'sleep_mid', 'wh_final_done'
 ]);
 
-export function resolveClipKey(baseKey, devUnlocked = false) {
+const FEMALE_ONLY_CLIPS = new Set([
+  'welcome_coherent', 'coherent_mid', 'welcome_bhramari', 'bhramari_mid', 'bhramari_done',
+  'dev_welcome_calm', 'dev_welcome_impulse', 'dev_welcome_sleep', 'dev_welcome_wimhof',
+  'dev_calm_early', 'dev_calm_mid', 'dev_calm_late', 'dev_session_done',
+  'dev_impulse_peak', 'dev_impulse_done', 'dev_sleep_mid', 'dev_wh_final_done'
+]);
+
+const MALE_FALLBACK_MAP = {
+  welcome_coherent: 'welcome_calm',
+  coherent_mid: 'calm_mid',
+  welcome_bhramari: 'welcome_sleep',
+  bhramari_mid: 'sleep_mid',
+  bhramari_done: 'sleep_done'
+};
+
+export function resolveClipKey(baseKey, devUnlocked = false, voiceId = 'dany') {
   const clean = String(baseKey || '').replace(/^dev_/, '');
+  const isFemale = (voiceId === 'dany' || voiceId === 'marcela');
   if (devUnlocked && DEV_SEBAS_CLIPS.has(clean)) {
-    return `dev_${clean}`;
+    const devKey = `dev_${clean}`;
+    if (isFemale || !FEMALE_ONLY_CLIPS.has(devKey)) return devKey;
+  }
+  if (!isFemale && MALE_FALLBACK_MAP[clean]) {
+    return MALE_FALLBACK_MAP[clean];
   }
   return clean;
 }
@@ -28,6 +51,23 @@ export const VOICE_SCRIPTS = {
     voz_on: 'Aquí estoy contigo. Respira tranquilo, a tu ritmo.',
     countdown_10s: 'Deja el teléfono a un lado y descansa el cuerpo. Este momento es solo para cuidarte. En tres. Dos. Uno.',
     welcome_calm: 'Bienvenido a tu espacio. Haremos respiración Calma cuatro-seis para activar tu sistema de descanso y serenar el pulso.',
+    welcome_coherent: 'Bienvenido a tu espacio. Haremos respiración cinco punto cinco para equilibrar tu corazón, serenar el sistema nervioso y cuidar tu cuerpo desde adentro.',
+    coherent_mid: 'Siente la armonía pareja entre tu inhalación y tu exhalación. Todo tu cuerpo está entrando en calma profunda.',
+    welcome_bhramari: 'Bienvenido a tu descanso. Haremos cuatro-siete con zumbido suave: inhala por la nariz y exhala emitiendo un murmullo tranquilo a boca cerrada para apagar los pensamientos.',
+    bhramari_mid: 'Deja que esa vibración suave abrace tu garganta y tu pecho. Aquí el ruido de la mente se disuelve.',
+    bhramari_done: 'Quédate en silencio un instante sintiendo el eco de esa paz en tu cuerpo.',
+    dev_welcome_calm: 'Hola, Sebas. Qué alegría encontrarnos aquí. Este espacio es solo para abrazarte y cuidar tu corazón. Respira conmigo sin ninguna exigencia.',
+    dev_welcome_impulse: 'Ven aquí, Sebas, no te pelees contigo. Eres profundamente amado y valioso, incluso en los momentos difíciles. Vamos a cruzar esta ola juntos.',
+    dev_welcome_sleep: 'Descansa por fin, mi querido Sebas. Hoy lo diste todo y estoy tan orgullosa de ti. Suelta el día en mis manos y déjate querer.',
+    dev_welcome_wimhof: 'Vamos juntos, Sebas. Creo en ti con toda mi alma y admiro la fuerza tan grande que llevas dentro. Tres rondas profundas para encender tu luz.',
+    dev_calm_early: 'Te veo respirar, Sebas, y me llena el pecho de ternura. No tienes que demostrarle nada a nadie; así como eres ya mereces todo el amor del mundo.',
+    dev_calm_mid: 'Quédate aquí conmigo, Sebas. Eres visto, eres profundamente querido y nunca caminas solo. Siente cómo mi fe en ti te sostiene.',
+    dev_calm_late: 'Lo estás haciendo hermoso, Sebas. Cada respiración que te regalas honra la vida tan valiosa que estás construyendo. Confío plenamente en ti.',
+    dev_session_done: 'Gracias por regalarte este momento, Sebas. Te abrazo fuerte en el pecho; sal al día sabiendo que eres inmensamente amado.',
+    dev_impulse_peak: 'Sostén un poquito más conmigo, Sebas. La ola ya está bajando. Eres mucho más grande que este impulso y estoy aquí abrazándote hasta que pase.',
+    dev_impulse_done: 'Lo lograste, Sebas. Elegiste cuidarte y respetarte cuando más costaba. Estoy tan, pero tan orgullosa de ti.',
+    dev_sleep_mid: 'Ya hiciste suficiente por hoy, Sebas. Suelta la frente, el pecho y cualquier miedo. Eres muy amado y estás completamente a salvo.',
+    dev_wh_final_done: 'Tres rondas completas, Sebas. Qué orgullo siento por el hombre que eres y en quien te conviertes cada día. Descansa en esta paz.',
     welcome_impulse: 'Bienvenido a este refugio. Haremos Freno cuatro-dos-ocho para atravesar este impulso sin lastimarte y recuperar tu paz.',
     welcome_sigh: 'Bienvenido a tu espacio. Haremos el Suspiro fisiológico para soltar la presión del pecho y aliviar la tensión en minutos.',
     welcome_box: 'Bienvenido a tu espacio. Haremos Respiración cuadrada de cuatro tiempos iguales para aclarar tu mente y ordenar tu enfoque.',
@@ -152,6 +192,8 @@ export const VOICE_SCRIPTS = {
 
 function getWelcomeClipForPattern(pattern, impulse) {
   if (impulse || pattern.id === '4-2-8') return 'welcome_impulse';
+  if (pattern.id === '5.5-5.5') return 'welcome_coherent';
+  if (pattern.id === 'bhramari') return 'welcome_bhramari';
   if (pattern.id === 'sigh') return 'welcome_sigh';
   if (pattern.id === '4-4-4-4') return 'welcome_box';
   if (pattern.id === '4-7-8') return 'welcome_sleep';
@@ -189,11 +231,12 @@ export function buildBreathTimeline({
 
   // Use max duration across all 4 voices so 0 collisions happen regardless of which voice is active!
   const getSafeDur = (baseKey) => {
-    const clipKey = resolveClipKey(baseKey, devUnlocked);
+    const clipKey = resolveClipKey(baseKey, devUnlocked, voiceId);
     let maxD = 0;
     if (mixConfig && mixConfig.clips) {
       for (const v of ['dany', 'marcela', 'adriel', 'juanpa']) {
-        const m = mixConfig.clips[v] && (mixConfig.clips[v][clipKey] || mixConfig.clips[v][baseKey]);
+        const vk = resolveClipKey(baseKey, devUnlocked, v);
+        const m = mixConfig.clips[v] && (mixConfig.clips[v][vk] || mixConfig.clips[v][clipKey] || mixConfig.clips[v][baseKey]);
         if (m && m.activeDur > maxD) maxD = m.activeDur;
       }
     }
@@ -201,7 +244,7 @@ export function buildBreathTimeline({
   };
 
   const getClipMeta = (baseKey) => {
-    const clipKey = resolveClipKey(baseKey, devUnlocked);
+    const clipKey = resolveClipKey(baseKey, devUnlocked, voiceId);
     const m = (mixConfig && mixConfig.clips && mixConfig.clips[voiceId] && (mixConfig.clips[voiceId][clipKey] || mixConfig.clips[voiceId][baseKey])) || null;
     const activeDur = m && m.activeDur ? m.activeDur : 4.6;
     return {
@@ -312,17 +355,17 @@ export function buildBreathTimeline({
     pushVoice('wake_done', t + 0.1);
     addPhase('out', +(Math.max(5.5, getSafeDur('wake_done') + 0.5)).toFixed(1), 'Buen día');
   } else {
-    // Standard & Stanford Sigh patterns
+    // Standard, Coherent 5.5, Bhramari 4·7 & Stanford Sigh patterns
     const pracStart = t;
     const pracDurSec = durM * 60;
     const targetEnd = pracStart + pracDurSec;
+    const isFemaleDev = devUnlocked && (voiceId === 'dany' || voiceId === 'marcela');
 
-    // Pattern-specific opening technique cue if intro was skipped OR for Sigh/Box technique clarity
     if (!useIntro) {
       const openKey = impulse || pattern.id === '4-2-8' ? 'impulse_start'
         : (pattern.id === 'sigh' ? 'sigh_start'
           : (pattern.id === '4-4-4-4' ? 'box_start'
-            : (pattern.id === '4-7-8' ? 'sleep_start' : 'calm_start')));
+            : (pattern.id === '4-7-8' || pattern.id === 'bhramari' ? 'sleep_start' : 'calm_start')));
       pushVoice(openKey, t + 0.25);
     } else if (pattern.id === 'sigh') {
       pushVoice('sigh_start', t + 0.2);
@@ -330,30 +373,44 @@ export function buildBreathTimeline({
       pushVoice('box_start', t + 0.2);
     }
 
-    // Mid-session anchor (zero clutter: 1 single perfectly timed voice anchor!)
     const midKey = impulse || pattern.id === '4-2-8' ? 'impulse_peak'
-      : (pattern.id === 'sigh' ? 'sigh_mid'
-        : (pattern.id === '4-4-4-4' ? 'box_mid'
-          : (pattern.id === '4-7-8' ? 'sleep_mid' : 'calm_mid')));
+      : (pattern.id === '5.5-5.5' ? 'coherent_mid'
+        : (pattern.id === 'bhramari' ? 'bhramari_mid'
+          : (pattern.id === 'sigh' ? 'sigh_mid'
+            : (pattern.id === '4-4-4-4' ? 'box_mid'
+              : (pattern.id === '4-7-8' ? 'sleep_mid' : 'calm_mid')))));
+
+    const earlyAt = pracStart + Math.min(34, pracDurSec * 0.26);
     const midAt = (impulse || pattern.id === '4-2-8')
       ? Math.min(pracStart + 45, pracStart + pracDurSec * 0.45)
-      : pracStart + pracDurSec * 0.50;
-    let midPlaced = false;
+      : pracStart + pracDurSec * 0.52;
+    const lateAt = pracStart + pracDurSec * 0.78;
+    let earlyPlaced = false, midPlaced = false, latePlaced = false;
 
     while (t < targetEnd - 1) {
+      // Loving Dev Mode for Sebas: warm presence every ~30-35s so zero cold silences!
+      if (isFemaleDev && !earlyPlaced && t >= earlyAt && pattern.id !== '4-7-8') {
+        earlyPlaced = true;
+        pushVoice('calm_early', t + 0.15);
+      }
       if (!midPlaced && t >= midAt) {
         midPlaced = true;
         pushVoice(midKey, t + 0.15);
       }
+      if (isFemaleDev && !latePlaced && t >= lateAt && pattern.id !== '4-7-8') {
+        latePlaced = true;
+        pushVoice('calm_late', t + 0.15);
+      }
+
       addPhase('in', pattern.inh, pattern.kind === 'sigh' ? 'Doble inhala' : 'Inhala', { double: pattern.kind === 'sigh' });
       if (pattern.hold > 0) addPhase('hold', pattern.hold, 'Sostén');
-      addPhase('out', pattern.exh, 'Exhala');
+      addPhase('out', pattern.exh, pattern.kind === 'bhramari' ? 'Zumbido «mmm»' : 'Exhala', { isBhramari: pattern.kind === 'bhramari' });
       if (pattern.holdOut > 0) addPhase('holdOut', pattern.holdOut, 'Pausa');
     }
 
-    // Closing affirmation / sleep whisper
     const endKey = impulse || pattern.id === '4-2-8' ? 'impulse_done'
-      : (pattern.id === '4-7-8' ? 'sleep_done' : 'session_done');
+      : (pattern.id === 'bhramari' ? 'bhramari_done'
+        : (pattern.id === '4-7-8' ? 'sleep_done' : 'session_done'));
     pushVoice(endKey, t + 0.15);
     addPhase('out', +(Math.max(5.5, getSafeDur(endKey) + 0.6)).toFixed(1), pattern.id === '4-7-8' ? 'Buenas noches' : 'Cierre en calma');
   }
@@ -491,7 +548,7 @@ export class WavyAudioEngine {
   async preloadVoiceClip(voiceId, clipKey, devUnlocked = false) {
     if (!voiceId || voiceId === 'off') return null;
     const ctx = this.ensureContext();
-    const resolved = clipKey.startsWith('dev_') ? clipKey : resolveClipKey(clipKey, devUnlocked);
+    const resolved = clipKey.startsWith('dev_') ? clipKey : resolveClipKey(clipKey, devUnlocked, voiceId);
     const cacheKey = `${voiceId}/${resolved}`;
     if (this.bufferCache.has(cacheKey)) return this.bufferCache.get(cacheKey);
 
