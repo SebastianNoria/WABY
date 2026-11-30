@@ -2789,5 +2789,5 @@ setInterval(updateLive24hClock, 1000);
 updateLive24hClock();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js?v=41').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=42').catch(() => {});
 }
