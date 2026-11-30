@@ -1,19 +1,19 @@
 /* Wavy V3.00NM Service Worker
    - Network-First for HTML/CSS/JS/JSON (always serves latest updates cleanly)
    - Cache-First for versioned MP3 audio -> Zero-Latency (< 3ms) studio voices! */
-const VERSION = 'wavy-v42';
+const VERSION = 'wavy-v43';
 const CACHE_NAME = 'wavy-cache-' + VERSION;
 const CORE_ASSETS = [
   './',
   './index.html',
-  './css/wavy.css?v=42',
+  './css/wavy.css?v=43',
   './js/icons.js',
   './js/state.js',
   './js/science.js',
   './js/art.js',
   './js/audio.js',
   './js/p2p.js',
-  './js/app.js?v=42',
+  './js/app.js?v=43',
   './manifest.webmanifest'
 ];
 
